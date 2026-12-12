@@ -13,6 +13,9 @@ fun nyxBehaviors(): List<Behavior> = listOf(
     },
     object : Behavior("nyx-warp") {
         override fun createUI(context: LynxContext) = NyxWarpUI(context)
+    },
+    object : Behavior("nyx-zoom") {
+        override fun createUI(context: LynxContext) = NyxZoomUI(context)
     }
 )
 
