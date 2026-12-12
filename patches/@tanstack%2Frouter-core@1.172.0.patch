@@ -1,0 +1,20 @@
+--- a/dist/esm/router.js
++++ b/dist/esm/router.js
+@@ -122,7 +122,7 @@
+ 			}
+ 			this.origin = this.options.origin;
+ 			if (!this.origin) {
+-				if (!(isServer ?? this.isServer) && window?.origin && window.origin !== "null") this.origin = window.origin;
++				if (!(isServer ?? this.isServer) && typeof window !== "undefined" && window?.origin && window.origin !== "null") this.origin = window.origin;
+ 				else this.origin = "http://localhost";
+ 			}
+ 			const nextBasepath = this.options.basepath ?? "/";
+@@ -638,7 +638,7 @@
+ 			parseSearch: options.parseSearch ?? defaultParseSearch,
+ 			protocolAllowlist: options.protocolAllowlist ?? DEFAULT_PROTOCOL_ALLOWLIST
+ 		});
+-		if (!(isServer ?? typeof document === "undefined")) self.__TSR_ROUTER__ = this;
++		if (!(isServer ?? typeof document === "undefined")) globalThis.__TSR_ROUTER__ = this;
+ 	}
+ 	isShell() {
+ 		return !!this.options.isShell;

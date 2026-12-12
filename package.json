@@ -1,0 +1,51 @@
+{
+	"name": "nyx-scanner",
+	"version": "1.0.0",
+	"type": "module",
+	"private": true,
+	"license": "GPL-3.0-only",
+	"scripts": {
+		"dev": "rspeedy dev",
+		"build": "rspeedy build",
+		"apk:build": "bun run build && ./android/gradlew -p android assembleDebug",
+		"apk:install": "bun run apk:build && adb install -r android/app/build/outputs/apk/debug/app-debug.apk",
+		"preview": "rspeedy preview",
+		"lint": "biome check",
+		"lint:fix": "biome check --write",
+		"test": "rstest run"
+	},
+	"dependencies": {
+		"@lynx-js/lynx-ui": "^3.144.0",
+		"@lynx-js/react": "^0.130.0",
+		"@tanstack/react-router": "^1.171.0",
+		"react-compiler-runtime": "^19.1.0-rc.3",
+		"url-search-params-polyfill": "^8.2.5",
+		"zustand": "^5.1.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@lynx-js/preact-devtools": "^5.0.1-20260827072047-5f77e12",
+		"@lynx-js/qrcode-rsbuild-plugin": "^0.7.3",
+		"@lynx-js/react-rsbuild-plugin": "^0.22.3",
+		"@lynx-js/rspeedy": "^0.19.3",
+		"@lynx-js/types": "^4.1.0",
+		"@rsbuild/plugin-babel": "^2.1.0",
+		"@rsbuild/plugin-type-check": "^1.6.0",
+		"@rstest/core": "^0.12.1",
+		"@tanstack/router-plugin": "^1.170.1",
+		"@testing-library/dom": "^10.4.1",
+		"@testing-library/jest-dom": "^8.0.0",
+		"@types/react": "^19.2.18",
+		"agent-lynx": "^0.16.4",
+		"babel-plugin-react-compiler": "^19.1.0-rc.3",
+		"jsdom": "^31.2.0",
+		"typescript": "^6.0.3"
+	},
+	"patchedDependencies": {
+		"@tanstack/router-core@1.172.0": "patches/@tanstack%2Frouter-core@1.172.0.patch"
+	},
+	"engines": {
+		"node": "^20.19.0 || >=22.12.0"
+	},
+	"packageManager": "bun@1.4.5"
+}

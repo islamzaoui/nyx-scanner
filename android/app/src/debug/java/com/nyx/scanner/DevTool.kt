@@ -1,0 +1,18 @@
+package com.nyx.scanner
+
+import com.lynx.service.devtool.LynxDevToolService
+import com.lynx.tasm.LynxEnv
+import com.lynx.tasm.service.LynxServiceCenter
+
+object DevTool {
+    fun beforeInit() {
+        LynxServiceCenter.inst().registerService(LynxDevToolService.INSTANCE)
+        LynxEnv.inst().prepareDevToolForDevelopmentBeforeInit()
+    }
+
+    fun afterInit() {
+        LynxEnv.inst().enableLynxDebug(true)
+        LynxEnv.inst().enableDevtool(true)
+        LynxEnv.inst().enableLogBox(true)
+    }
+}
