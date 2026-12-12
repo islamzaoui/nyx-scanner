@@ -1,4 +1,5 @@
 import { createRequire } from "node:module"
+import { fileURLToPath } from "node:url"
 import { pluginQRCode } from "@lynx-js/qrcode-rsbuild-plugin"
 import { pluginReactLynx } from "@lynx-js/react-rsbuild-plugin"
 import { defineConfig } from "@lynx-js/rspeedy"
@@ -7,6 +8,7 @@ import { pluginTypeCheck } from "@rsbuild/plugin-type-check"
 import { tanstackRouter } from "@tanstack/router-plugin/rspack"
 
 const require = createRequire(import.meta.url)
+const srcDir = fileURLToPath(new URL("./src", import.meta.url))
 
 export default defineConfig({
 	output: {
@@ -15,6 +17,7 @@ export default defineConfig({
 	},
 	source: {
 		alias: {
+			"@": srcDir,
 			// TanStack Router calls `React.startTransition`, which the compat layer provides.
 			react$: require.resolve("@lynx-js/react/compat")
 		}
