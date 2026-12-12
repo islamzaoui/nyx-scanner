@@ -46,6 +46,12 @@ data class Page(
 
 /** Turns pages into flattened, filtered, rotated JPEGs, cached by their settings. */
 class Renderer(private val cacheDir: File) {
+    init {
+        // Cap OpenCV's internal pool: renders run alongside UI and image
+        // decoding, and saturating every core starved both (paging hitches).
+        Core.setNumThreads(2)
+    }
+
     /** The last flattened page, so switching filters does not warp again. */
     private var flatKey = ""
     private var flat: Mat? = null
@@ -55,8 +61,18 @@ class Renderer(private val cacheDir: File) {
         return File(cacheDir, "${page.id}_${maxSide}_$settings.jpg")
     }
 
+    // Interactive and prerender threads can ask for the same file at once;
+    // striped locks make one render it while the other waits for the cache.
+    private val renderLocks = Array(32) { Any() }
+
     fun render(page: Page, maxSide: Int): File {
         val file = file(page, maxSide)
+        if (file.exists()) return file
+        val lock = renderLocks[(file.path.hashCode() and Int.MAX_VALUE) % renderLocks.size]
+        return synchronized(lock) { renderMissing(page, maxSide, file) }
+    }
+
+    private fun renderMissing(page: Page, maxSide: Int, file: File): File {
         if (file.exists()) return file
 
         val started = System.currentTimeMillis()

@@ -16,6 +16,9 @@ import org.json.JSONObject
 import org.opencv.android.Utils
 import org.opencv.core.Mat
 import org.opencv.imgproc.Imgproc
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.CompletionException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -24,8 +27,44 @@ class NyxImageModule(context: Context) : LynxModule(context) {
     private val store = Store.of(android)
 
     @LynxMethod
-    fun render(page: String, maxSide: Double, callback: Callback) = interactive.reply(callback) {
-        store.renderer.render(Page.fromJson(JSONObject(page)), maxSide.toInt()).path
+    fun render(page: String, maxSide: Double, callback: Callback) {
+        val parsed = runCatching { Page.fromJson(JSONObject(page)) }.getOrNull()
+        if (parsed == null) {
+            interactive.reply(callback) {
+                store.renderer.render(Page.fromJson(JSONObject(page)), maxSide.toInt()).path
+            }
+            return
+        }
+        val side = maxSide.toInt()
+        // Coalesce identical renders still in flight (same cache file): the
+        // compare-original request and the pager's request for a page whose
+        // filter is "original" ask for the very same file, as do the crop
+        // screen's warm-up render and the pager's real one. Sharing one
+        // future answers every caller once the file exists.
+        //
+        // Renders are never dropped as "superseded". Keying that by page id
+        // made the unfiltered compare render cancel the focused page's
+        // render (and vice versa), leaving the viewer blank after a recrop.
+        // The JS side keys results by render settings, so a finish that
+        // lands late is simply stored under its own key.
+        val key = store.renderer.file(parsed, side).path
+        val created = CompletableFuture<String>()
+        val shared = inflight.putIfAbsent(key, created) ?: created
+        if (shared === created) {
+            interactive.execute {
+                try {
+                    created.complete(store.renderer.render(parsed, side).path)
+                } catch (error: Throwable) {
+                    created.completeExceptionally(error)
+                } finally {
+                    inflight.remove(key, created)
+                }
+            }
+        }
+        shared.whenComplete { path, error ->
+            if (error == null) callback.succeed(path)
+            else callback.fail((error as? CompletionException)?.cause ?: error)
+        }
     }
 
     /** Renders every filter in the background so that switching to one is instant. */
@@ -61,10 +100,15 @@ class NyxImageModule(context: Context) : LynxModule(context) {
     }
 
     private companion object {
+        // One thread: JS requests the focused page first, so it stays at the
+        // head of the queue, and identical renders coalesce above. Keeping a
+        // single worker leaves cores for UI and image decoding mid-swipe.
         val interactive = Executors.newSingleThreadExecutor()
         val background = Executors.newSingleThreadExecutor { task ->
             Thread(task).apply { priority = Thread.MIN_PRIORITY }
         }
         val latest = AtomicInteger()
+        /** Renders currently running or queued, by cache file path. */
+        val inflight = ConcurrentHashMap<String, CompletableFuture<String>>()
     }
 }
