@@ -1,0 +1,40 @@
+const PATHS = {
+	add: '<path d="M12 5v14M5 12h14"/>',
+	back: '<path d="M20 12H4M11 5l-7 7 7 7"/>',
+	camera:
+		'<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+	check: '<path d="M4 12.5l5 5L20 6.5"/>',
+	close: '<path d="M5 5l14 14M19 5L5 19"/>',
+	compare: '<path d="M12 3v18M9 6H4v12h5M15 6h5v12h-5"/>',
+	crop: '<path d="M6 2v16h16M2 6h16v16"/>',
+	edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+	flash: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+	flashOff: '<path d="M13 2L5 14h6l-1 8 8-12h-6zM3 3l18 18"/>',
+	gallery:
+		'<path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.5"/>',
+	left: '<path d="M15 5l-7 7 7 7"/>',
+	pdf: '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
+	right: '<path d="M9 5l7 7-7 7"/>',
+	rotate: '<path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 5"/>',
+	share:
+		'<path d="M8.5 10.5l7-4M8.5 13.5l7 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>',
+	trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'
+}
+
+export type IconName = keyof typeof PATHS
+
+interface IconProps {
+	name: IconName
+	size?: number
+	color?: string
+}
+
+export function Icon({ name, size = 24, color = "#ffffff" }: IconProps) {
+	const content = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`
+	return (
+		<svg
+			content={content}
+			style={{ width: `${size}px`, height: `${size}px` }}
+		/>
+	)
+}

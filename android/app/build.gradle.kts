@@ -1,9 +1,11 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.kapt")
 }
 
 val lynxVersion = "4.2.0"
+val cameraVersion = "1.4.2"
 
 // The JS bundle is built by `bun run build` and packaged as an APK asset.
 val lynxBundle = rootProject.file("../dist/main.lynx.bundle")
@@ -27,6 +29,18 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        ndk { abiFilters += "arm64-v8a" }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // TODO: replace with a private key before distributing the APK.
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 
     compileOptions {
@@ -49,11 +63,29 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
 
+    implementation("androidx.camera:camera-camera2:$cameraVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraVersion")
+    implementation("androidx.camera:camera-view:$cameraVersion")
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("org.opencv:opencv:4.12.0")
+    // Already on the runtime classpath; CameraX signatures need it at compile time.
+    implementation("com.google.guava:guava:31.1-android")
+
     implementation("org.lynxsdk.lynx:lynx:$lynxVersion")
     implementation("org.lynxsdk.lynx:lynx-jssdk:$lynxVersion")
     implementation("org.lynxsdk.lynx:lynx-trace:$lynxVersion")
     implementation("org.lynxsdk.lynx:primjs:4.2.1")
-    implementation("org.lynxsdk.lynx:xelement:$lynxVersion")
+    // The app uses the input and svg elements; leave out the heavy ones it does not.
+    implementation("org.lynxsdk.lynx:xelement:$lynxVersion") {
+        for (unused in listOf("animax", "video", "webview", "markdown")) {
+            exclude(group = "org.lynxsdk.lynx", module = "xelement-$unused")
+        }
+        for (unused in listOf("animax-sdk", "animax-napi", "animax-textra")) {
+            exclude(group = "org.lynxsdk.lynx", module = unused)
+        }
+    }
+    compileOnly("org.lynxsdk.lynx:lynx-processor:$lynxVersion")
+    kapt("org.lynxsdk.lynx:lynx-processor:$lynxVersion")
 
     implementation("org.lynxsdk.lynx:lynx-service-log:$lynxVersion")
     implementation("org.lynxsdk.lynx:lynx-service-http:$lynxVersion")
@@ -64,4 +96,8 @@ dependencies {
     // DevTool is what `agent-lynx` connects to. Debug builds only.
     debugImplementation("org.lynxsdk.lynx:lynx-devtool:$lynxVersion")
     debugImplementation("org.lynxsdk.lynx:lynx-service-devtool:$lynxVersion")
+
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

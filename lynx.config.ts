@@ -37,7 +37,8 @@ export default defineConfig({
 				return `${url}?fullscreen=true`
 			}
 		}),
-		pluginReactLynx(),
+		// lynx-ui's SwipeAction (delete on the home list) needs the gesture system.
+		pluginReactLynx({ enableNewGesture: true }),
 		pluginBabel({
 			include: /\.(?:jsx|tsx)$/,
 			babelLoaderOptions(_options, { addPlugins }) {

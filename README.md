@@ -1,44 +1,44 @@
-## ReactLynx project
+# Nyx Scanner
 
-This is a ReactLynx project bootstrapped with `@lynx-js/create-lynx`.
+A lightweight, offline document scanner for Android: no subscription, no network.
+The UI is ReactLynx with lynx-ui; camera, image processing and export are Kotlin
+with CameraX and OpenCV.
 
-## Getting Started
+## Run
 
-First, install the dependencies:
-
-```bash
-pnpm install
-```
-
-Then, run the development server:
+The app has its own native elements, so LynxExplorer cannot run it.
 
 ```bash
-pnpm run dev
+bun install
+bun run apk:install   # builds the bundle and installs the debug APK
 ```
 
-Scan the QRCode in the terminal with your LynxExplorer App to see the result.
+`bun run test` and `bun run lint` check the JavaScript;
+`./android/gradlew -p android testDebugUnitTest` checks the Kotlin.
 
-You can start editing the page by modifying the home screen in `src/features/home/HomeScreen.tsx`. The page auto-updates as you edit the file.
+Release APK (arm64 only, signed with the debug key):
 
-## Project structure
-
-```
-src/
-├── index.tsx              # Entry: polyfills, mounts <App />
-├── app/                   # App shell: router, root component
-├── routes/                # File-based routes (TanStack Router); route-tree.generated.ts is generated
-├── features/
-│   ├── home/              # Home screen and its components
-│   ├── flappy/            # Flappy physics engine and useFlappy hook
-│   └── logo/              # Zustand store for logo state
-├── lib/
-│   ├── api/               # Fetch wrapper (apiFetch, ApiError)
-├── styles/                # Global stylesheets
-├── assets/                # Images
-└── test/                  # Tests
+```bash
+bun run build && ./android/gradlew -p android assembleRelease
 ```
 
-Stack: ReactLynx with the React Compiler, TanStack Router (memory history), and Zustand for client state.
+## Layout
+
+```
+src/screens/                 home, capture, transform, filter, crop, export
+src/lib/native/              typed bridge to the Kotlin modules
+src/lib/store/               the pages being edited
+android/.../scanner/ui/      <nyx-camera>, <nyx-crop>, <nyx-warp>
+android/.../scanner/scan/    detection, warp, filters, storage, PDF
+android/.../scanner/modules/ NyxDocs, NyxImage, NyxExport
+```
+
+## Tuning filters
+
+Put CamScanner exports of the same crop in
+`filter-refs/<page>/{original,enhance,magic,noshadow,bw,eco,gray}.jpg`, connect a
+phone and run `scripts/compare-filters.sh` (needs `uv`). Each page folder gets a
+`sheet.jpg` comparing both side by side.
 
 ## License
 

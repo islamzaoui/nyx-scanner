@@ -1,0 +1,115 @@
+/** A scanned page. The original photo is kept; edits apply when rendering. */
+export interface Page {
+	id: string
+	original: string
+	/** Corners as x,y pairs from the top left, clockwise, in 0..1 of the photo. */
+	quad: number[]
+	filter: FilterName
+	rotation: number
+}
+
+export type FilterName =
+	"original" | "enhance" | "magic" | "noshadow" | "bw" | "eco" | "gray"
+
+export interface Doc {
+	id: string
+	name: string
+	createdAt: number
+	pages: Page[]
+}
+
+export interface DocSummary {
+	id: string
+	name: string
+	updatedAt: number
+	pageCount: number
+	thumbnail: string
+}
+
+/** Long side of on-screen previews. */
+export const PREVIEW_SIDE = 1280
+
+export const fileUri = (path: string) => (path ? `file://${path}` : "")
+
+function call<T>(run: (callback: (reply: string) => void) => void): Promise<T> {
+	"background only"
+	return new Promise((resolve, reject) => {
+		run((reply) => {
+			const { data, error } = JSON.parse(reply) as { data: T; error?: string }
+			if (error === undefined) resolve(data)
+			else reject(new Error(error))
+		})
+	})
+}
+
+export const docs = {
+	list: () => {
+		"background only"
+		return call<DocSummary[]>((done) => NativeModules.NyxDocs.list(done))
+	},
+	get: (id: string) => {
+		"background only"
+		return call<Doc>((done) => NativeModules.NyxDocs.get(id, done))
+	},
+	save: (doc: Omit<Doc, "id"> & { id?: string }) => {
+		"background only"
+		return call<Doc>((done) =>
+			NativeModules.NyxDocs.save(JSON.stringify(doc), done)
+		)
+	},
+	rename: (id: string, name: string) => {
+		"background only"
+		return call<Doc>((done) => NativeModules.NyxDocs.rename(id, name, done))
+	},
+	remove: (id: string) => {
+		"background only"
+		return call<null>((done) => NativeModules.NyxDocs.remove(id, done))
+	},
+	exit: () => {
+		"background only"
+		NativeModules.NyxDocs.exit()
+	}
+}
+
+export const images = {
+	render: (page: Page, maxSide = PREVIEW_SIDE) => {
+		"background only"
+		return call<string>((done) =>
+			NativeModules.NyxImage.render(JSON.stringify(page), maxSide, done)
+		)
+	},
+	prerender: (page: Page, maxSide = PREVIEW_SIDE) => {
+		"background only"
+		NativeModules.NyxImage.prerender(JSON.stringify(page), maxSide)
+	},
+	importImages: () => {
+		"background only"
+		return call<Page[]>((done) => NativeModules.NyxImage.importImages(done))
+	}
+}
+
+export type ExportKind = "toGallery" | "toPdf" | "share"
+
+export function exportPages(kind: ExportKind, name: string, pages: Page[]) {
+	"background only"
+	return call<string | null>((done) =>
+		NativeModules.NyxExport[kind](name, JSON.stringify(pages), done)
+	)
+}
+
+/** Calls a method on a native element found by its `id`. */
+export function invokeElement<T>(id: string, method: string): Promise<T> {
+	"background only"
+	return new Promise((resolve, reject) => {
+		lynx
+			.createSelectorQuery()
+			.select(`#${id}`)
+			.invoke({
+				method,
+				success: (result: T) => resolve(result),
+				fail: (result: { code: number; data?: unknown }) =>
+					reject(new Error(String(result.data ?? result.code)))
+			})
+			.exec()
+	})
+}

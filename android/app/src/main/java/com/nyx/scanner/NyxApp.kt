@@ -7,6 +7,12 @@ import com.lynx.service.image.LynxImageService
 import com.lynx.service.log.LynxLogService
 import com.lynx.tasm.LynxEnv
 import com.lynx.tasm.service.LynxServiceCenter
+import com.nyx.scanner.modules.NyxDocsModule
+import com.nyx.scanner.modules.NyxExportModule
+import com.nyx.scanner.modules.NyxImageModule
+import com.nyx.scanner.scan.Store
+import org.opencv.android.OpenCVLoader
+import kotlin.concurrent.thread
 
 class NyxApp : Application() {
     override fun onCreate() {
@@ -22,5 +28,15 @@ class NyxApp : Application() {
 
         LynxEnv.inst().init(this, null, null, null)
         DevTool.afterInit()
+
+        check(OpenCVLoader.initLocal()) { "OpenCV failed to load" }
+        LynxEnv.inst().registerModule("NyxDocs", NyxDocsModule::class.java)
+        LynxEnv.inst().registerModule("NyxImage", NyxImageModule::class.java)
+        LynxEnv.inst().registerModule("NyxExport", NyxExportModule::class.java)
+
+        // Captured pages of abandoned scans are not referenced by any document.
+        val store = Store.of(this)
+        val startedAt = System.currentTimeMillis()
+        thread { store.deleteOrphans(olderThan = startedAt) }
     }
 }

@@ -1,3 +1,39 @@
+import type { BaseEvent, StandardProps } from "@lynx-js/types"
+
+/** Modules implemented in `android/app/src/main/java/com/nyx/scanner/modules`. */
+interface NyxNativeModules {
+	NyxDocs: {
+		list(callback: (reply: string) => void): void
+		get(id: string, callback: (reply: string) => void): void
+		save(doc: string, callback: (reply: string) => void): void
+		rename(id: string, name: string, callback: (reply: string) => void): void
+		remove(id: string, callback: (reply: string) => void): void
+		exit(): void
+	}
+	NyxImage: {
+		render(
+			page: string,
+			maxSide: number,
+			callback: (reply: string) => void
+		): void
+		prerender(page: string, maxSide: number): void
+		importImages(callback: (reply: string) => void): void
+	}
+	NyxExport: {
+		toGallery(
+			name: string,
+			pages: string,
+			callback: (reply: string) => void
+		): void
+		toPdf(name: string, pages: string, callback: (reply: string) => void): void
+		share(name: string, pages: string, callback: (reply: string) => void): void
+	}
+}
+
+declare global {
+	let NativeModules: NyxNativeModules
+}
+
 declare module "@lynx-js/types" {
 	// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 	interface GlobalProps {
@@ -6,7 +42,18 @@ declare module "@lynx-js/types" {
 		 * These types will be accessible through `lynx.__globalProps`.
 		 */
 	}
-}
 
-// This export makes the file a module
-export {}
+	interface IntrinsicElements {
+		"nyx-camera": StandardProps & {
+			torch?: boolean
+			binddetect?: (event: BaseEvent<"detect", { found: boolean }>) => void
+			binderror?: (event: BaseEvent<"error", { message: string }>) => void
+		}
+		"nyx-crop": StandardProps & { src: string; quad: string }
+		"nyx-warp": StandardProps & {
+			src: string
+			quad: string
+			bindfinish?: () => void
+		}
+	}
+}

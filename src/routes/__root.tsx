@@ -6,7 +6,7 @@ export const Route = createRootRoute({
 
 function RootLayout() {
 	return (
-		<view>
+		<view className="root">
 			<Outlet />
 		</view>
 	)
