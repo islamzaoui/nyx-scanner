@@ -21,9 +21,9 @@ class NyxCameraUI(context: LynxContext) : LynxUI<CameraView>(context) {
         onError = { message -> lynxContext.emit(sign, "error", mapOf("message" to message)) }
     }
 
-    @LynxProp(name = "torch", defaultBoolean = false)
-    fun setTorch(value: Boolean) {
-        mView.torch = value
+    @LynxProp(name = "flash")
+    fun setFlash(value: String?) {
+        mView.flashMode = if (value == "auto" || value == "on" || value == "torch") value else "off"
     }
 
     @LynxUIMethod

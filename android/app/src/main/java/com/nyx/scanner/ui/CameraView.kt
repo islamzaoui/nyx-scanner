@@ -43,10 +43,12 @@ class CameraView(context: Context) : FrameLayout(context) {
     var onDetect: (Boolean) -> Unit = {}
     var onError: (String) -> Unit = {}
 
-    var torch = false
+    /** "off", "auto" (flash only in the dark), "on" (flash on capture) or "torch" (light stays on). */
+    var flashMode = "off"
         set(value) {
             field = value
-            camera?.cameraControl?.enableTorch(value)
+            camera?.cameraControl?.enableTorch(value == "torch")
+            capture?.flashMode = captureFlashMode(value)
         }
 
     private val preview = PreviewView(context).apply {
@@ -123,6 +125,7 @@ class CameraView(context: Context) : FrameLayout(context) {
 
         val still = ImageCapture.Builder()
             .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .setFlashMode(captureFlashMode(flashMode))
             .setResolutionSelector(resolution(Size(3264, 2448)))
             .build()
         val analysis = ImageAnalysis.Builder()
@@ -140,9 +143,20 @@ class CameraView(context: Context) : FrameLayout(context) {
             .build()
         provider.unbindAll()
         camera = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group)
-        camera?.cameraControl?.enableTorch(torch)
+        camera?.cameraControl?.enableTorch(flashMode == "torch")
         this.provider = provider
         capture = still
+    }
+
+    /**
+     * Torch mode needs no still flash: the light is already on while metering.
+     * "On" fires the flash for the still only, without lighting the preview.
+     * Everything else — including "off", which CameraX does not default to — is explicit.
+     */
+    private fun captureFlashMode(mode: String) = when (mode) {
+        "auto" -> ImageCapture.FLASH_MODE_AUTO
+        "on" -> ImageCapture.FLASH_MODE_ON
+        else -> ImageCapture.FLASH_MODE_OFF
     }
 
     private fun resolution(size: Size) = ResolutionSelector.Builder()

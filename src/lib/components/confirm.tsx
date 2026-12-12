@@ -1,44 +1,45 @@
-import {
-	Button,
-	DialogBackdrop,
-	DialogContent,
-	DialogRoot,
-	DialogView
-} from "@lynx-js/lynx-ui"
-import type { ReactNode } from "@lynx-js/react"
+import { memo, type ReactNode } from "@lynx-js/react"
+
+import { Button } from "./ui/button"
+import { Sheet } from "./ui/sheet"
+import { Text } from "./ui/text"
 
 interface ConfirmProps {
 	show: boolean
 	title: string
 	action: string
+	destructive?: boolean
 	children?: ReactNode
 	onCancel: () => void
 	onConfirm: () => void
 }
 
-export function Confirm(props: ConfirmProps) {
+/** A bottom sheet with Cancel and one confirming action. */
+export const Confirm = memo(function Confirm(props: ConfirmProps) {
 	return (
-		<DialogRoot
-			show={props.show}
-			onShowChange={(open) => {
-				if (!open) props.onCancel()
-			}}
-		>
-			<DialogView className="dialog">
-				<DialogBackdrop className="dialog-backdrop" />
-				<DialogContent className="dialog-card">
-					<text className="dialog-title">{props.title}</text>
-					{props.children}
-					<view className="dialog-actions">
-						<Button className="dialog-button" onClick={props.onCancel}>
-							<text className="dialog-button-text">Cancel</text>
-						</Button>
-						<Button className="dialog-button" onClick={props.onConfirm}>
-							<text className="dialog-button-text accent">{props.action}</text>
-						</Button>
-					</view>
-				</DialogContent>
-			</DialogView>
-		</DialogRoot>
+		<Sheet open={props.show} title={props.title} onClose={props.onCancel}>
+			{props.children ? (
+				<view className="sheet__content">{props.children}</view>
+			) : null}
+			<view className="sheet__actions">
+				<Button
+					variant="tonal"
+					className="btn--grow"
+					label="Cancel"
+					onClick={props.onCancel}
+				>
+					<Text>Cancel</Text>
+				</Button>
+				<view className="actions__gap" />
+				<Button
+					variant={props.destructive ? "danger" : "filled"}
+					className="btn--grow"
+					label={props.action}
+					onClick={props.onConfirm}
+				>
+					<Text>{props.action}</Text>
+				</Button>
+			</view>
+		</Sheet>
 	)
-}
+})

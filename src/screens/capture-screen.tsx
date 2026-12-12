@@ -1,15 +1,33 @@
-import { Button, Radio, RadioGroupRoot } from "@lynx-js/lynx-ui"
+import { Button as Pressable } from "@lynx-js/lynx-ui"
 import { useState } from "@lynx-js/react"
 import { useNavigate } from "@tanstack/react-router"
+import { clsx } from "clsx"
 
-import { Tool } from "../lib/components/tool.js"
-import { useBack } from "../lib/hooks/use-back.js"
-import { images, invokeElement, type Page } from "../lib/native/index.js"
-import { type CaptureMode, useScanSession } from "../lib/store/scan-session.js"
+import { Icon, type IconName } from "@/lib/components/icon"
+import { Tool } from "@/lib/components/tool"
+import { Button } from "@/lib/components/ui/button"
+import { Bar, Screen } from "@/lib/components/ui/screen"
+import { Spinner } from "@/lib/components/ui/spinner"
+import { Text } from "@/lib/components/ui/text"
+import { useBack } from "@/lib/hooks/use-back"
+import { type FlashMode, images, invokeElement, type Page } from "@/lib/native"
+import { type CaptureMode, useScanSession } from "@/lib/store/scan-session"
 
 const MODES: { value: CaptureMode; label: string }[] = [
 	{ value: "single", label: "Single" },
 	{ value: "batch", label: "Batch" }
+]
+
+const FLASH_MODES: {
+	value: FlashMode
+	label: string
+	icon: IconName
+	color: string
+}[] = [
+	{ value: "off", label: "Off", icon: "flashOff", color: "#e2e4e3" },
+	{ value: "auto", label: "Auto", icon: "flashAuto", color: "#4fdbc0" },
+	{ value: "on", label: "On", icon: "flash", color: "#4fdbc0" },
+	{ value: "torch", label: "Torch", icon: "torch", color: "#4fdbc0" }
 ]
 
 export function CaptureScreen() {
@@ -18,10 +36,12 @@ export function CaptureScreen() {
 	const count = useScanSession((state) => state.pages.length)
 	const waiting = useScanSession((state) => state.incoming.length)
 	const retaking = useScanSession((state) => state.replacing !== null)
-	const [torch, setTorch] = useState(false)
+	const [flash, setFlash] = useState<FlashMode>("off")
 	const [found, setFound] = useState(false)
 	const [busy, setBusy] = useState(false)
 	const [error, setError] = useState("")
+	/** Counts shutter presses, to replay the flash over the viewfinder. */
+	const [shots, setShots] = useState(0)
 
 	const close = () => {
 		"background only"
@@ -31,6 +51,16 @@ export function CaptureScreen() {
 		else navigate({ to: session.pages.length > 0 ? "/filter" : "/" })
 	}
 	useBack(close)
+
+	const cycleFlash = () => {
+		"background only"
+		setFlash((current) => {
+			const at = FLASH_MODES.findIndex((mode) => mode.value === current)
+			return FLASH_MODES[(at + 1) % FLASH_MODES.length]?.value ?? "off"
+		})
+	}
+	const flashMode =
+		FLASH_MODES.find((mode) => mode.value === flash) ?? FLASH_MODES[0]
 
 	const take = (pages: () => Promise<Page[]>, finish: boolean) => {
 		"background only"
@@ -52,6 +82,8 @@ export function CaptureScreen() {
 
 	const shoot = () => {
 		"background only"
+		if (busy) return
+		setShots((count) => count + 1)
 		take(
 			() =>
 				invokeElement<{ page: string }>("camera", "takePhoto").then(
@@ -67,76 +99,89 @@ export function CaptureScreen() {
 	}
 
 	return (
-		<view className="screen">
-			<view className="bar">
+		<Screen depth={1}>
+			<Bar>
 				<Tool icon="close" onClick={close} />
-				<Tool
-					icon={torch ? "flash" : "flashOff"}
-					color={torch ? "#1fc7a8" : "#ffffff"}
-					onClick={() => setTorch((on) => !on)}
-				/>
-			</view>
+				<view className="fill" />
+				<view
+					className="chip"
+					accessibility-element={true}
+					accessibility-label={`Flash ${flashMode.label}`}
+					bindtap={cycleFlash}
+				>
+					<view className="btn__icon">
+						<Icon name={flashMode.icon} size={18} color={flashMode.color} />
+					</view>
+					<Text>{flashMode.label}</Text>
+				</view>
+				<view className="actions__gap" />
+			</Bar>
 
-			<view className="viewfinder">
+			<view className="stage stage--black">
 				<nyx-camera
 					id="camera"
-					className="fill"
-					torch={torch}
+					className="full"
+					flash={flash}
 					binddetect={(event) => setFound(event.detail.found)}
 					binderror={(event) => setError(event.detail.message)}
 				/>
-				<view className="viewfinder-overlay">
-					<text className="chip">
-						{error || (found ? "Ready" : "Looking for a document…")}
-					</text>
-					{retaking ? null : (
-						<RadioGroupRoot
-							value={mode}
-							onValueChange={(value) =>
-								useScanSession.getState().setMode(value as CaptureMode)
-							}
-						>
-							<view className="modes">
-								{MODES.map(({ value, label }) => (
-									<Radio
-										key={value}
-										value={value}
-										className={mode === value ? "mode mode-on" : "mode"}
-									>
-										<text className="mode-text">{label}</text>
-									</Radio>
-								))}
-							</view>
-						</RadioGroupRoot>
-					)}
+				{shots > 0 ? (
+					<view
+						key={shots}
+						className="overlay shot-flash"
+						user-interaction-enabled={false}
+					/>
+				) : null}
+				<view className="camera-status">
+					<view className={clsx("chip", found && !error && "chip--on")}>
+						<Text>
+							{error || (found ? "Ready" : "Looking for a document…")}
+						</Text>
+					</view>
 				</view>
 			</view>
 
-			<view className="controls">
-				<view className="control-side">
+			<view className="modes">
+				{retaking
+					? null
+					: MODES.map((option) => (
+							<view
+								key={option.value}
+								className={clsx(
+									"modes__item center",
+									mode === option.value && "modes__item--on"
+								)}
+								bindtap={() => useScanSession.getState().setMode(option.value)}
+							>
+								<Text>{option.label}</Text>
+							</view>
+						))}
+			</view>
+
+			<view className="shutter-row">
+				<view className="shutter-row__side center">
 					<Tool icon="gallery" label="Import" onClick={importPhotos} />
 				</view>
-				<Button
-					className={busy ? "shutter shutter-busy" : "shutter"}
+				<Pressable
+					className="shutter center"
 					onClick={shoot}
 					buttonProps={{
 						"accessibility-element": true,
 						"accessibility-label": "Take photo"
 					}}
 				>
-					<view className="shutter-core" />
-				</Button>
-				<view className="control-side">
+					{busy ? <Spinner size="large" /> : <view className="shutter__core" />}
+				</Pressable>
+				<view className="shutter-row__side center">
 					{waiting > 0 ? (
-						<Button
-							className="done"
-							onClick={() => navigate({ to: "/transform" })}
-						>
-							<text className="done-text">{`Done (${count})`}</text>
-						</Button>
+						<view className="pop">
+							<Button onClick={() => navigate({ to: "/transform" })}>
+								<Text>{`Done (${count})`}</Text>
+							</Button>
+						</view>
 					) : null}
 				</view>
 			</view>
-		</view>
+		</Screen>
 	)
 }

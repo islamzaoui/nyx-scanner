@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { CaptureScreen } from "../screens/capture-screen.js"
+import { CaptureScreen } from "@/screens/capture-screen"
 
 export const Route = createFileRoute("/capture")({
 	component: CaptureScreen

@@ -1,6 +1,6 @@
 import { createMemoryHistory, createRouter } from "@tanstack/react-router"
 
-import { routeTree } from "../route-tree.generated.js"
+import { routeTree } from "@/route-tree.generated"
 
 // Lynx has no browser History API, so routing runs on an in-memory history.
 const memoryHistory = createMemoryHistory({ initialEntries: ["/"] })

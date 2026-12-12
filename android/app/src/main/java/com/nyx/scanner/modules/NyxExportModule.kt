@@ -129,7 +129,8 @@ class NyxExportModule(context: Context) : LynxModule(context) {
         }
     }
 
-    private fun safe(name: String) = name.replace(Regex("[\\\\/:*?\"<>|]"), "-").trim().ifEmpty { "Scan" }
+    /** File names cannot hold a colon, so the time reads 12.15AM there. */
+    private fun safe(name: String) = name.replace(':', '.').replace(Regex("[\\\\/*?\"<>|]"), "-").trim().ifEmpty { "Scan" }
 
     private companion object {
         const val FOLDER = "NyxScanner"

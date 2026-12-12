@@ -1,112 +1,186 @@
-import { Button, ScrollView } from "@lynx-js/lynx-ui"
+import { ScrollView } from "@lynx-js/lynx-ui"
 import { useState } from "@lynx-js/react"
 import { useNavigate } from "@tanstack/react-router"
+import { clsx } from "clsx"
 
-import { Icon, type IconName } from "../lib/components/icon.js"
-import { Tool } from "../lib/components/tool.js"
-import { useBack } from "../lib/hooks/use-back.js"
-import { renderKey, useRenders } from "../lib/hooks/use-renders.js"
-import { type ExportKind, exportPages, fileUri } from "../lib/native/index.js"
-import { useScanSession } from "../lib/store/scan-session.js"
+import { Icon, type IconName } from "@/lib/components/icon"
+import { Tool } from "@/lib/components/tool"
+import { Button } from "@/lib/components/ui/button"
+import { FadeImage } from "@/lib/components/ui/fade-image"
+import { Bar, Screen } from "@/lib/components/ui/screen"
+import { Sheet, SheetItem } from "@/lib/components/ui/sheet"
+import { Skeleton } from "@/lib/components/ui/skeleton"
+import { Text } from "@/lib/components/ui/text"
+import { ZoomViewer } from "@/lib/components/zoom-viewer"
+import { useBack } from "@/lib/hooks/use-back"
+import { renderKey, useRenders } from "@/lib/hooks/use-renders"
+import { type ExportKind, exportPages, fileUri, type Page } from "@/lib/native"
+import { useScanSession } from "@/lib/store/scan-session"
 
-const ACTIONS: {
+interface Action {
 	kind: ExportKind
 	label: string
+	hint: string
 	icon: IconName
 	done: (folder: string) => string
-}[] = [
-	{
-		kind: "toGallery",
-		label: "Save to gallery",
-		icon: "gallery",
-		done: (folder) => `Saved to ${folder}`
-	},
+}
+
+const SHARE: Action = {
+	kind: "share",
+	label: "Share as PDF",
+	hint: "Send to another app",
+	icon: "share",
+	done: () => ""
+}
+
+const SAVE_ACTIONS: Action[] = [
 	{
 		kind: "toPdf",
-		label: "Save as PDF",
+		label: "Export as PDF",
+		hint: "One file with every page",
 		icon: "pdf",
 		done: (folder) => `PDF saved to ${folder}`
 	},
-	{ kind: "share", label: "Share PDF", icon: "share", done: () => "" }
+	{
+		kind: "toGallery",
+		label: "Export as Image",
+		hint: "One picture per page",
+		icon: "gallery",
+		done: (folder) => `Saved to ${folder}`
+	}
 ]
 
 export function ExportScreen() {
 	const navigate = useNavigate()
-	const { name, pages } = useScanSession()
-	const renders = useRenders(pages)
-	const [busy, setBusy] = useState(false)
+	const name = useScanSession((state) => state.name)
+	const pages = useScanSession((state) => state.pages)
+	const { renders } = useRenders(pages)
+	const [busy, setBusy] = useState<ExportKind | null>(null)
 	const [status, setStatus] = useState("")
+	const [saveOpen, setSaveOpen] = useState(false)
+	const [zoomed, setZoomed] = useState<Page | null>(null)
 
 	const back = () => {
 		"background only"
+		navigate({ to: "/" })
+	}
+	useBack(() => {
+		"background only"
+		if (zoomed) setZoomed(null)
+		else if (saveOpen) setSaveOpen(false)
+		else back()
+	})
+
+	const edit = () => {
+		"background only"
 		navigate({ to: "/filter" })
 	}
-	useBack(back)
 
-	const run = (action: (typeof ACTIONS)[number]) => {
+	const run = (action: Action) => {
 		"background only"
+		setSaveOpen(false)
 		if (busy) return
-		setBusy(true)
+		setBusy(action.kind)
 		setStatus("Exporting…")
 		exportPages(action.kind, name, pages).then(
 			(folder) => {
 				setStatus(action.done(folder ?? ""))
-				setBusy(false)
+				setBusy(null)
 			},
 			(error: Error) => {
 				setStatus(`Export failed: ${error.message}`)
-				setBusy(false)
+				setBusy(null)
 			}
 		)
 	}
 
 	return (
-		<view className="screen">
-			<view className="bar">
+		<Screen depth={4}>
+			<Bar>
 				<Tool icon="back" onClick={back} />
-				<text className="bar-title" text-maxline="1">
-					{name}
-				</text>
-				<Button className="text-button" onClick={() => navigate({ to: "/" })}>
-					<text className="text-button-label">Done</text>
-				</Button>
-			</view>
+				<view className="appbar__title">
+					<Text maxLines={1}>{name}</Text>
+				</view>
+				<Tool icon="edit" name="Edit" onClick={edit} />
+			</Bar>
 
 			<ScrollView
-				className="previews"
+				className="fill"
+				style={{ width: "100%" }}
 				scrollOrientation="horizontal"
 				scrollviewId="previews"
 			>
-				{pages.map((page) => (
-					<view
-						key={page.id}
-						className={pages.length > 1 ? "preview" : "preview preview-only"}
-					>
-						<image
-							className="fill"
-							mode="aspectFit"
-							src={fileUri(renders[renderKey(page)] ?? "")}
-						/>
-					</view>
-				))}
+				{pages.map((page) => {
+					const shown = renders[renderKey(page)]
+					return (
+						<view
+							key={page.id}
+							className={clsx("preview", pages.length > 1 && "preview--peek")}
+							bindtap={() => setZoomed(page)}
+						>
+							{shown ? (
+								<FadeImage src={fileUri(shown)} />
+							) : (
+								<Skeleton className="full" />
+							)}
+						</view>
+					)
+				})}
 			</ScrollView>
 
-			<view className="status">
-				<text className="muted">{status}</text>
+			<view className="snackbar-slot">
+				{status ? (
+					<view key={status} className="snackbar rise">
+						<Text>{status}</Text>
+					</view>
+				) : null}
 			</view>
 
 			<view className="actions">
-				{ACTIONS.map((action) => (
-					<Button
-						key={action.kind}
-						className={busy ? "action action-busy" : "action"}
-						onClick={() => run(action)}
-					>
-						<Icon name={action.icon} />
-						<text className="action-label">{action.label}</text>
-					</Button>
-				))}
+				<Button
+					variant="tonal"
+					className="btn--grow"
+					label="Save to device"
+					disabled={busy !== null}
+					onClick={() => setSaveOpen(true)}
+				>
+					<view className="btn__icon">
+						<Icon name="download" size={20} />
+					</view>
+					<Text>Save</Text>
+				</Button>
+				<view className="actions__gap" />
+				<Button
+					className="btn--grow"
+					label={SHARE.label}
+					disabled={busy !== null}
+					onClick={() => run(SHARE)}
+				>
+					<view className="btn__icon">
+						<Icon name="share" size={20} color="#00382e" />
+					</view>
+					<Text>Share PDF</Text>
+				</Button>
 			</view>
-		</view>
+
+			<Sheet
+				open={saveOpen}
+				title="Save to device"
+				onClose={() => setSaveOpen(false)}
+			>
+				{SAVE_ACTIONS.map((action) => (
+					<SheetItem
+						key={action.kind}
+						icon={action.icon}
+						label={action.label}
+						hint={action.hint}
+						onClick={() => run(action)}
+					/>
+				))}
+			</Sheet>
+			{zoomed ? (
+				<ZoomViewer page={zoomed} onClose={() => setZoomed(null)} />
+			) : null}
+		</Screen>
 	)
 }

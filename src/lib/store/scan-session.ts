@@ -1,6 +1,6 @@
 import { create } from "zustand"
 
-import type { Doc, Page } from "../native/index.js"
+import type { Doc, Page } from "@/lib/native"
 
 export type CaptureMode = "batch" | "single"
 
@@ -31,11 +31,15 @@ interface ScanSession {
 	retake: (index: number | null) => void
 	updatePage: (index: number, change: Partial<Page>) => void
 	removePage: (index: number) => void
+	/** Puts the pages in the order of `ids`; the shown page stays shown. */
+	reorder: (ids: string[]) => void
 }
 
 export function defaultName(date: Date) {
 	const two = (value: number) => String(value).padStart(2, "0")
-	return `Scan ${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${two(date.getHours())}.${two(date.getMinutes())}`
+	const hours = date.getHours()
+	const time = `${two(hours % 12 || 12)}:${two(date.getMinutes())}${hours < 12 ? "AM" : "PM"}`
+	return `Scan ${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${time}`
 }
 
 export const useScanSession = create<ScanSession>()((set) => ({
@@ -104,6 +108,20 @@ export const useScanSession = create<ScanSession>()((set) => ({
 			),
 			dirty: true
 		}))
+	},
+	reorder: (ids) => {
+		set((state) => {
+			if (state.pages.every((page, i) => page.id === ids[i])) return state
+			const pages = [...state.pages].sort(
+				(a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)
+			)
+			const shown = state.pages[state.index]
+			return {
+				pages,
+				index: shown ? pages.indexOf(shown) : 0,
+				dirty: true
+			}
+		})
 	},
 	removePage: (index) => {
 		set((state) => {

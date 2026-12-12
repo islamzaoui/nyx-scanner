@@ -45,11 +45,12 @@ declare module "@lynx-js/types" {
 
 	interface IntrinsicElements {
 		"nyx-camera": StandardProps & {
-			torch?: boolean
+			flash?: "off" | "auto" | "on" | "torch"
 			binddetect?: (event: BaseEvent<"detect", { found: boolean }>) => void
 			binderror?: (event: BaseEvent<"error", { message: string }>) => void
 		}
 		"nyx-crop": StandardProps & { src: string; quad: string }
+		"nyx-zoom": StandardProps & { src: string }
 		"nyx-warp": StandardProps & {
 			src: string
 			quad: string

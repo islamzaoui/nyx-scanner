@@ -8,6 +8,7 @@
         "@lynx-js/lynx-ui": "^3.144.0",
         "@lynx-js/react": "^0.130.0",
         "@tanstack/react-router": "^1.171.0",
+        "clsx": "^2.1.1",
         "react-compiler-runtime": "^19.1.0-rc.3",
         "url-search-params-polyfill": "^8.2.5",
         "zustand": "^5.1.0",

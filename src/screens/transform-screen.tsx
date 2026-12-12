@@ -1,9 +1,12 @@
 import { useEffect, useState } from "@lynx-js/react"
 import { useNavigate } from "@tanstack/react-router"
 
-import { useBack } from "../lib/hooks/use-back.js"
-import { images } from "../lib/native/index.js"
-import { useScanSession } from "../lib/store/scan-session.js"
+import { Progress } from "@/lib/components/ui/progress"
+import { Screen } from "@/lib/components/ui/screen"
+import { Text } from "@/lib/components/ui/text"
+import { useBack } from "@/lib/hooks/use-back"
+import { images } from "@/lib/native"
+import { useScanSession } from "@/lib/store/scan-session"
 
 export function TransformScreen() {
 	const navigate = useNavigate()
@@ -45,25 +48,28 @@ export function TransformScreen() {
 	}, [animated, rendered])
 
 	return (
-		<view className="screen">
-			<view className="viewfinder">
+		<Screen depth={2}>
+			<view className="stage stage--black">
 				{page ? (
 					<nyx-warp
 						key={page.id}
-						className="fill"
+						className="full"
 						src={page.original}
 						quad={page.quad.join()}
 						bindfinish={() => setAnimated(step)}
 					/>
 				) : null}
 			</view>
-			<view className="status">
-				<text className="muted">
+			<view className="progress-panel">
+				<Progress
+					value={(step + (rendered === step ? 1 : 0.5)) / incoming.length}
+				/>
+				<Text className="dim">
 					{incoming.length > 1
 						? `Flattening ${step + 1} / ${incoming.length}`
 						: "Flattening…"}
-				</text>
+				</Text>
 			</view>
-		</view>
+		</Screen>
 	)
 }

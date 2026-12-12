@@ -23,22 +23,33 @@ class Store private constructor(context: Context) {
         return Page(id, file.path, quad, filter = "magic", rotation = 0)
     }
 
-    /** Documents, newest first, each with a rendered thumbnail of its first page. */
+    /**
+     * Documents, newest first, each with a cached thumbnail of its first page.
+     *
+     * Rendering missing thumbnails here made the whole reply wait on one warp
+     * per document (and queued save/rename/remove behind them on the docs
+     * worker). The reply now only reports thumbnails already on disk; the JS
+     * side renders the rest through the image module and patches them in.
+     */
     fun list(): JSONArray {
         val all = docs.listFiles { file -> file.extension == "json" }.orEmpty()
             .mapNotNull { runCatching { JSONObject(it.readText()) }.getOrNull() }
             .sortedByDescending { it.optLong("updatedAt") }
         return JSONArray(all.map { doc ->
             val items = doc.getJSONArray("pages")
-            val thumbnail = runCatching {
-                renderer.render(Page.fromJson(items.getJSONObject(0)), 320).path
-            }.getOrDefault("")
+            val first = runCatching {
+                if (items.length() == 0) null else Page.fromJson(items.getJSONObject(0))
+            }.getOrNull()
+            val cached = first
+                ?.let { renderer.file(it, THUMBNAIL_SIDE) }
+                ?.takeIf { it.exists() }
             JSONObject()
                 .put("id", doc.getString("id"))
                 .put("name", doc.getString("name"))
                 .put("updatedAt", doc.getLong("updatedAt"))
                 .put("pageCount", items.length())
-                .put("thumbnail", thumbnail)
+                .put("thumbnail", cached?.path ?: "")
+                .put("firstPage", first?.toJson() ?: JSONObject.NULL)
         })
     }
 
@@ -74,6 +85,9 @@ class Store private constructor(context: Context) {
     }
 
     companion object {
+        /** Long side of the document thumbnails shown on the home screen. */
+        const val THUMBNAIL_SIDE = 320
+
         @Volatile private var instance: Store? = null
 
         fun of(context: Context): Store = instance ?: synchronized(this) {

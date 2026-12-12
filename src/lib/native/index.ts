@@ -23,11 +23,31 @@ export interface DocSummary {
 	name: string
 	updatedAt: number
 	pageCount: number
+	/** Cached preview of the first page, or "" until it has been rendered. */
 	thumbnail: string
+	/** The first page, so a missing thumbnail can be rendered on demand. */
+	firstPage: Page | null
 }
 
-/** Long side of on-screen previews. */
-export const PREVIEW_SIDE = 1280
+/**
+ * Long side of on-screen previews. Sized for the stage (~720px wide), not
+ * larger: every preview page is warped, filtered and decoded, and oversized
+ * previews made paging and filter changes jank. Exports render full-size.
+ */
+export const PREVIEW_SIDE = 1024
+
+/**
+ * Neighbouring pages preview at this size until they become the focused
+ * page and are re-rendered at PREVIEW_SIDE: rendering and decoding two
+ * extra pages per swipe at full size kept the CPU saturated mid-gesture.
+ */
+export const NEIGHBOUR_PREVIEW_SIDE = 512
+
+/** Long side of the zoomable page; matches exports (`Images.MAX_SIDE`). */
+export const ZOOM_SIDE = 3000
+
+/** Long side of home-list thumbnails; must match `Store.THUMBNAIL_SIDE`. */
+export const THUMBNAIL_SIDE = 320
 
 export const fileUri = (path: string) => (path ? `file://${path}` : "")
 
@@ -87,6 +107,9 @@ export const images = {
 		return call<Page[]>((done) => NativeModules.NyxImage.importImages(done))
 	}
 }
+
+/** Camera flash behaviour: no flash, fire only in the dark, fire on capture, or keep the torch on. */
+export type FlashMode = "off" | "auto" | "on" | "torch"
 
 export type ExportKind = "toGallery" | "toPdf" | "share"
 
