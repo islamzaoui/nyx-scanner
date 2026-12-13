@@ -1,5 +1,6 @@
 import { create } from "zustand"
 
+import { i18n } from "@/lib/i18n"
 import type { Doc, Page } from "@/lib/native"
 
 export type CaptureMode = "batch" | "single"
@@ -35,11 +36,18 @@ interface ScanSession {
 	reorder: (ids: string[]) => void
 }
 
+/** "Scan 2026-12-13 01:05 PM": the date stays ISO so names sort, the rest follows the language. */
 export function defaultName(date: Date) {
 	const two = (value: number) => String(value).padStart(2, "0")
 	const hours = date.getHours()
-	const time = `${two(hours % 12 || 12)}:${two(date.getMinutes())} ${hours < 12 ? "AM" : "PM"}`
-	return `Scan ${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${time}`
+	const time = i18n.t("session.time", {
+		h12: two(hours % 12 || 12),
+		hh: two(hours),
+		mm: two(date.getMinutes()),
+		period: hours < 12 ? i18n.t("session.am") : i18n.t("session.pm")
+	})
+	const day = `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+	return i18n.t("session.defaultName", { date: day, time })
 }
 
 export const useScanSession = create<ScanSession>()((set) => ({

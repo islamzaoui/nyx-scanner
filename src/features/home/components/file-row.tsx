@@ -2,6 +2,7 @@ import { clsx } from "clsx"
 
 import { Icon } from "@/lib/components/icon"
 import { Text } from "@/lib/components/ui/text"
+import { useLocale, useT } from "@/lib/i18n"
 import { type DocSummary, fileUri } from "@/lib/native"
 import { useColors } from "@/lib/theme"
 import { describeFile } from "../utils"
@@ -13,6 +14,8 @@ interface FileRowProps {
 }
 
 export function FileRow({ file, selecting, checked }: FileRowProps) {
+	const t = useT()
+	const language = useLocale((state) => state.language)
 	const colors = useColors()
 	return (
 		<view className={clsx("row", checked && "row--selected")}>
@@ -25,7 +28,7 @@ export function FileRow({ file, selecting, checked }: FileRowProps) {
 				<Text className="row__title" maxLines={1}>
 					{file.name}
 				</Text>
-				<Text className="supporting">{describeFile(file)}</Text>
+				<Text className="supporting">{describeFile(file, t, language)}</Text>
 			</view>
 			{selecting ? (
 				<view

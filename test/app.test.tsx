@@ -597,7 +597,7 @@ test("export page back returns to the file list", async () => {
 	)
 	await findByText("Export doc")
 
-	const back = container.querySelector('[accessibility-label="back"]')
+	const back = container.querySelector('[accessibility-label="Back"]')
 	if (!back) throw new Error("back button not found")
 	fireEvent.tap(back)
 

@@ -1,5 +1,7 @@
 import { memo, type ReactNode } from "@lynx-js/react"
 
+import { useT } from "@/lib/i18n"
+
 import { Button } from "./ui/button"
 import { Sheet } from "./ui/sheet"
 import { Text } from "./ui/text"
@@ -16,6 +18,7 @@ interface ConfirmProps {
 
 /** A bottom sheet with Cancel and one confirming action. */
 export const Confirm = memo(function Confirm(props: ConfirmProps) {
+	const t = useT()
 	return (
 		<Sheet open={props.show} title={props.title} onClose={props.onCancel}>
 			{props.children ? (
@@ -25,10 +28,10 @@ export const Confirm = memo(function Confirm(props: ConfirmProps) {
 				<Button
 					variant="tonal"
 					className="btn--grow"
-					label="Cancel"
+					label={t("common.cancel")}
 					onClick={props.onCancel}
 				>
-					<Text>Cancel</Text>
+					<Text>{t("common.cancel")}</Text>
 				</Button>
 				<view className="actions__gap" />
 				<Button

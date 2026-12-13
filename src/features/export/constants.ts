@@ -1,19 +1,22 @@
+import type { TFunction } from "i18next"
+
 import type { IconName } from "@/lib/components/icon"
 import type { ExportKind } from "@/lib/native"
 
+// Texts are functions of `t`, so each key is a literal the extractor can find.
 export interface ExportAction {
 	kind: ExportKind
-	label: string
-	hint: string
+	label: (t: TFunction) => string
+	hint: (t: TFunction) => string
 	icon: IconName
 	/** The status shown once done, given the folder native saved to. */
-	done: (folder: string) => string
+	done: (t: TFunction, folder: string) => string
 }
 
 export const SHARE: ExportAction = {
 	kind: "share",
-	label: "Share as PDF",
-	hint: "Send to another app",
+	label: (t) => t("export.shareAsPdf"),
+	hint: (t) => t("export.shareHint"),
 	icon: "share",
 	done: () => ""
 }
@@ -21,16 +24,16 @@ export const SHARE: ExportAction = {
 export const SAVE_ACTIONS: ExportAction[] = [
 	{
 		kind: "toPdf",
-		label: "Export as PDF",
-		hint: "One file with every page",
+		label: (t) => t("export.pdf"),
+		hint: (t) => t("export.pdfHint"),
 		icon: "pdf",
-		done: (folder) => `PDF saved to ${folder}`
+		done: (t, folder) => t("export.pdfDone", { folder })
 	},
 	{
 		kind: "toGallery",
-		label: "Export as Image",
-		hint: "One picture per page",
+		label: (t) => t("export.image"),
+		hint: (t) => t("export.imageHint"),
 		icon: "gallery",
-		done: (folder) => `Saved to ${folder}`
+		done: (t, folder) => t("export.imageDone", { folder })
 	}
 ]

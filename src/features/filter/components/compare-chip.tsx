@@ -2,10 +2,12 @@ import { clsx } from "clsx"
 
 import { Icon } from "@/lib/components/icon"
 import { Text } from "@/lib/components/ui/text"
+import { useT } from "@/lib/i18n"
 import { overlayColors as colors } from "@/lib/theme"
 import { useFilterStore } from "../store"
 
 export function CompareChip() {
+	const t = useT()
 	const comparing = useFilterStore((state) => state.comparing)
 	const startCompare = useFilterStore((state) => state.startCompare)
 	const stopCompare = useFilterStore((state) => state.stopCompare)
@@ -24,7 +26,7 @@ export function CompareChip() {
 					color={comparing ? colors.onPrimary : colors.onSurface}
 				/>
 			</view>
-			<Text>Hold to compare</Text>
+			<Text>{t("filter.compare")}</Text>
 		</view>
 	)
 }

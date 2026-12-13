@@ -4,6 +4,7 @@ import { FadeImage } from "@/lib/components/ui/fade-image"
 import { Spinner } from "@/lib/components/ui/spinner"
 import { Text } from "@/lib/components/ui/text"
 import { type Size, Turnable } from "@/lib/components/ui/turnable"
+import { useT } from "@/lib/i18n"
 import { fileUri } from "@/lib/native"
 
 interface PageImageProps {
@@ -22,6 +23,7 @@ export const PageImage = memo(function PageImage({
 	rotation,
 	loading
 }: PageImageProps) {
+	const t = useT()
 	const [size, setSize] = useState<Size>()
 	return (
 		<view className="page center">
@@ -32,7 +34,7 @@ export const PageImage = memo(function PageImage({
 			) : loading ? (
 				<view className="center fade-in">
 					<Spinner />
-					<Text className="loading-note dim">Processing…</Text>
+					<Text className="loading-note dim">{t("common.processing")}</Text>
 				</view>
 			) : null}
 		</view>

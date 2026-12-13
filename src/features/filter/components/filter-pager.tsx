@@ -15,6 +15,7 @@ import { Spinner } from "@/lib/components/ui/spinner"
 import { Text } from "@/lib/components/ui/text"
 import { useHeld } from "@/lib/hooks/use-held"
 import { renderKey, useRenders } from "@/lib/hooks/use-renders"
+import { useT } from "@/lib/i18n"
 import { useScanSession } from "@/lib/store/scan-session"
 import { useCovered, useFilterStore } from "../store"
 import { CompareChip } from "./compare-chip"
@@ -37,6 +38,7 @@ const SETTLE_MS = 220
  * swiping smooth.
  */
 export const FilterPager = memo(function FilterPager() {
+	const t = useT()
 	const pages = useScanSession((state) => state.pages)
 	const index = useScanSession((state) => state.index)
 	const comparing = useFilterStore((state) => state.comparing)
@@ -298,7 +300,7 @@ export const FilterPager = memo(function FilterPager() {
 				{loading && !comparing && !swiping ? (
 					<view className="overlay center scrim fade-in-late">
 						<Spinner />
-						<Text className="loading-note">Processing…</Text>
+						<Text className="loading-note">{t("common.processing")}</Text>
 					</view>
 				) : null}
 			</view>
@@ -309,18 +311,20 @@ export const FilterPager = memo(function FilterPager() {
 						<>
 							<Tool
 								icon="left"
+								name={t("filter.previous")}
 								disabled={index <= 0}
 								onClick={() => go(index - 1)}
 							/>
 							<Text>{`${index + 1} / ${pages.length}`}</Text>
 							<Tool
 								icon="right"
+								name={t("filter.next")}
 								disabled={index >= pages.length - 1}
 								onClick={() => go(index + 1)}
 							/>
 						</>
 					) : (
-						<Text className="dim">1 page</Text>
+						<Text className="dim">{t("common.pages", { count: 1 })}</Text>
 					)}
 				</view>
 				<CompareChip />

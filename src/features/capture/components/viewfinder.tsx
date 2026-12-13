@@ -1,9 +1,11 @@
 import { clsx } from "clsx"
 
 import { Text } from "@/lib/components/ui/text"
+import { useT } from "@/lib/i18n"
 import { useCaptureStore } from "../store"
 
 export function Viewfinder() {
+	const t = useT()
 	const flash = useCaptureStore((state) => state.flash)
 	const found = useCaptureStore((state) => state.found)
 	const error = useCaptureStore((state) => state.error)
@@ -29,7 +31,9 @@ export function Viewfinder() {
 			) : null}
 			<view className="camera-status">
 				<view className={clsx("chip", found && !error && "chip--on")}>
-					<Text>{error || (found ? "Ready" : "Looking for a document…")}</Text>
+					<Text>
+						{error || (found ? t("capture.ready") : t("capture.looking"))}
+					</Text>
 				</view>
 			</view>
 		</view>
