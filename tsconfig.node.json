@@ -7,12 +7,15 @@
 		"module": "node16",
 		"moduleResolution": "node16",
 		"erasableSyntaxOnly": true,
+		"allowImportingTsExtensions": true,
 
 		// Match Rspeedy and Rsbuild v2 runtime requirements.
 		"lib": ["es2023"],
 		"target": "es2022",
 
+		"types": ["bun"],
+
 		"noEmit": true
 	},
-	"include": ["./lynx.config.ts", "./rstest.config.ts"]
+	"include": ["./lynx.config.ts", "./rstest.config.ts", "scripts"]
 }
