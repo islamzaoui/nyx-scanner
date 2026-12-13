@@ -1,9 +1,9 @@
 core:changelogs:
-  - content: "---\npackages:\n  android:nyx-scanner:\n    type: major\n---\n\n# feat: first release of NyxScanner, an offline document scanner with edge detection, perspective correction, filters and PDF export\n"
-    filename: 2026-12-13-first-release.md
+  - content: "---\npackages:\n  android:nyx-scanner:\n    type: minor\n---\n\n## feat: add internationalization with English, Arabic and French\n"
+    filename: 2026-12-14-0c0db1.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 2026-12-13-first-release.md
+      - 2026-12-14-0c0db1.md
     id: android:nyx-scanner
     updated: true

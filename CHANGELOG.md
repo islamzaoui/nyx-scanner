@@ -1,3 +1,9 @@
+## v1.1.0
+
+### Minor Changes
+
+- feat: add internationalization with English, Arabic and French ([#3](https://github.com/islamzaoui/nyx-scanner/pull/3))
+
 ## v1.0.0
 
 ### Major Changes
