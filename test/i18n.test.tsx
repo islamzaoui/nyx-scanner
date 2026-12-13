@@ -62,6 +62,12 @@ test("plurals follow each language's rules", () => {
 	const en = i18n.getFixedT("en")
 	expect(en("home.deleteMany", { count: 1 })).toBe("Delete 1 document?")
 	expect(en("home.deleteMany", { count: 2 })).toBe("Delete 2 documents?")
+
+	// The share sheet title native is handed, words and all.
+	expect(ar("home.documents", { count: 2 })).toBe("مستندان")
+	expect(ar("home.documents", { count: 5 })).toBe("5 مستندات")
+	expect(fr("home.documents", { count: 3 })).toBe("3 documents")
+	expect(en("home.documents", { count: 1 })).toBe("1 document")
 })
 
 test("a device locale picks its language, or English", () => {

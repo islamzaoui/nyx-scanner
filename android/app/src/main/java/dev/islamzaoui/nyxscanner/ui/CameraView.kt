@@ -25,6 +25,8 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import dev.islamzaoui.nyxscanner.Host
+import dev.islamzaoui.nyxscanner.Language
+import dev.islamzaoui.nyxscanner.R
 import dev.islamzaoui.nyxscanner.scan.Images
 import dev.islamzaoui.nyxscanner.scan.Page
 import dev.islamzaoui.nyxscanner.scan.Quad
@@ -76,7 +78,9 @@ class CameraView(context: Context) : FrameLayout(context) {
         super.onAttachedToWindow()
         if (analyzer.isShutdown) analyzer = Executors.newSingleThreadExecutor()
         Host.withPermission(Manifest.permission.CAMERA) { granted ->
-            if (granted) start() else onError("Camera permission denied")
+            if (granted) start() else onError(
+                Language.text(context, R.string.camera_permission_denied)
+            )
         }
     }
 
@@ -108,7 +112,7 @@ class CameraView(context: Context) : FrameLayout(context) {
         future.addListener({
             runCatching { bind(future.get()) }.onFailure {
                 Log.e("NyxScanner", "Camera failed to start", it)
-                onError(it.message ?: "Camera unavailable")
+                onError(Language.text(context, R.string.camera_unavailable))
             }
         }, ContextCompat.getMainExecutor(context))
     }
@@ -210,7 +214,11 @@ class CameraView(context: Context) : FrameLayout(context) {
     }
 
     fun takePhoto(done: (Result<Page>) -> Unit) {
-        val capture = capture ?: return done(Result.failure(IllegalStateException("Camera is not ready")))
+        val capture = capture ?: return done(
+            Result.failure(
+                IllegalStateException(Language.text(context, R.string.camera_not_ready))
+            )
+        )
         val live = lastQuad?.copyOf()
         val store = Store.of(context)
         capture.takePicture(stills, object : ImageCapture.OnImageCapturedCallback() {

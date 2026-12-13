@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Messages native hands to the page, which shows them verbatim. -->
+    <string name="camera_permission_denied">Camera permission denied</string>
+    <string name="camera_unavailable">Camera unavailable</string>
+    <string name="camera_not_ready">Camera is not ready</string>
+    <string name="capture_failed">Capture failed</string>
+    <string name="storage_permission_denied">Storage permission denied</string>
+    <string name="cannot_create_file">Cannot create %1$s</string>
+    <string name="cannot_open_file">Cannot open %1$s</string>
+    <!-- File name used when a document name sanitizes to nothing. -->
+    <string name="scan_fallback">Scan</string>
+</resources>

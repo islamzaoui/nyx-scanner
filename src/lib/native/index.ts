@@ -120,11 +120,11 @@ export function exportPages(kind: ExportKind, name: string, pages: Page[]) {
 	)
 }
 
-/** Opens the share sheet with one PDF per document. */
-export function shareDocs(ids: string[]) {
+/** Opens the share sheet with one PDF per document, titled as the page words it. */
+export function shareDocs(ids: string[], title: string) {
 	"background only"
 	return call<null>((done) =>
-		NativeModules.NyxExport.shareDocs(JSON.stringify(ids), done)
+		NativeModules.NyxExport.shareDocs(JSON.stringify(ids), title, done)
 	)
 }
 

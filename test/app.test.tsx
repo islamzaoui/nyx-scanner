@@ -50,6 +50,7 @@ const removeCalls: string[] = []
 const exportCalls: string[] = []
 /** Document id lists native was asked to share. */
 const shareCalls: string[][] = []
+const shareTitles: string[] = []
 /** Links native was asked to open, in order. */
 const openedUrls: string[] = []
 /** Themes native was asked to save, in order. */
@@ -434,12 +435,14 @@ test("long press selects documents to share or delete together", async () => {
 	native.NyxDocs.list = reply([summary("doc-1"), summary("doc-2")])
 	const previousExport = native.NyxExport
 	native.NyxExport = {
-		shareDocs: (ids: string, done: (reply: string) => void) => {
+		shareDocs: (ids: string, title: string, done: (reply: string) => void) => {
 			shareCalls.push(JSON.parse(ids) as string[])
+			shareTitles.push(title)
 			done(JSON.stringify({ data: null }))
 		}
 	}
 	shareCalls.length = 0
+	shareTitles.length = 0
 	removeCalls.length = 0
 
 	try {
@@ -481,6 +484,7 @@ test("long press selects documents to share or delete together", async () => {
 		fireEvent.tap(find('[accessibility-label="Share selected as PDF"]'))
 		await waitFor(() => expect(queryByText("2 selected")).toBeNull())
 		expect(shareCalls).toEqual([["doc-1", "doc-2"]])
+		expect(shareTitles).toEqual(["2 documents"])
 
 		fireEvent.longpress(row(0))
 		fireEvent.tap(find('[accessibility-label="Select all"]'))

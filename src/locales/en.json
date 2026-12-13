@@ -33,6 +33,8 @@
 	"home.deleteOne": "Delete \"{{name}}\"?",
 	"home.deleteMany_one": "Delete {{count}} document?",
 	"home.deleteMany_other": "Delete {{count}} documents?",
+	"home.documents_one": "{{count}} document",
+	"home.documents_other": "{{count}} documents",
 	"side.tagline": "Scan, clean up, share",
 	"side.appearance": "Appearance",
 	"side.darkMode": "Dark mode",

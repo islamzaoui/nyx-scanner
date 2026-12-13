@@ -1,6 +1,7 @@
 package dev.islamzaoui.nyxscanner.ui
 
 import android.content.Context
+import android.util.Log
 import com.lynx.react.bridge.Callback
 import com.lynx.react.bridge.JavaOnlyMap
 import com.lynx.react.bridge.ReadableMap
@@ -11,6 +12,8 @@ import com.lynx.tasm.behavior.LynxUIMethodConstants
 import com.lynx.tasm.behavior.LynxPropsHolder
 import com.lynx.tasm.behavior.LynxUIMethodsHolder
 import com.lynx.tasm.behavior.ui.LynxUI
+import dev.islamzaoui.nyxscanner.Language
+import dev.islamzaoui.nyxscanner.R
 
 // kapt does not see the holder annotations inherited from LynxUI, so repeat them here.
 @LynxPropsHolder
@@ -35,7 +38,15 @@ class NyxCameraUI(context: LynxContext) : LynxUI<CameraView>(context) {
                     data.putString("page", it.toJson().toString())
                     callback.invoke(LynxUIMethodConstants.SUCCESS, data)
                 },
-                onFailure = { callback.invoke(LynxUIMethodConstants.UNKNOWN, it.message ?: "Capture failed") }
+                // The page shows this verbatim, so it is translated here rather
+                // than passing CameraX's English message through.
+                onFailure = {
+                    Log.e("NyxScanner", "Capture failed", it)
+                    callback.invoke(
+                        LynxUIMethodConstants.UNKNOWN,
+                        Language.text(mView.context, R.string.capture_failed)
+                    )
+                }
             )
         }
     }

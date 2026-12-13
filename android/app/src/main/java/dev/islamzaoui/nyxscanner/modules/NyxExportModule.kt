@@ -16,6 +16,8 @@ import com.lynx.jsbridge.LynxMethod
 import com.lynx.jsbridge.LynxModule
 import com.lynx.react.bridge.Callback
 import dev.islamzaoui.nyxscanner.Host
+import dev.islamzaoui.nyxscanner.Language
+import dev.islamzaoui.nyxscanner.R
 import dev.islamzaoui.nyxscanner.scan.Images
 import dev.islamzaoui.nyxscanner.scan.JpegPage
 import dev.islamzaoui.nyxscanner.scan.Page
@@ -58,16 +60,19 @@ class NyxExportModule(context: Context) : LynxModule(context) {
         null
     }
 
-    /** Shares several documents at once, one PDF each. `ids` is a JSON array. */
+    /**
+     * Shares several documents at once, one PDF each. `ids` is a JSON array;
+     * `title` is the page's translated chooser title for sharing several.
+     */
     @LynxMethod
-    fun shareDocs(ids: String, callback: Callback) = worker.reply(callback) {
+    fun shareDocs(ids: String, title: String, callback: Callback) = worker.reply(callback) {
         val items = JSONArray(ids)
         val directory = shareDirectory()
         val files = (0 until items.length()).map {
             val doc = store.get(items.getString(it))
             writeShared(directory, doc.getString("name"), doc.getJSONArray("pages").toString())
         }
-        send(files.singleOrNull()?.nameWithoutExtension ?: "${files.size} documents", files)
+        send(files.singleOrNull()?.nameWithoutExtension ?: title, files)
         null
     }
 
@@ -117,7 +122,9 @@ class NyxExportModule(context: Context) : LynxModule(context) {
         }
         Host.withPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) { granted ->
             if (granted) worker.reply(callback, work)
-            else callback.fail(IOException("Storage permission denied"))
+            else callback.fail(
+                IOException(Language.text(android, R.string.storage_permission_denied))
+            )
         }
     }
 
@@ -147,9 +154,12 @@ class NyxExportModule(context: Context) : LynxModule(context) {
             put(MediaStore.MediaColumns.RELATIVE_PATH, "$folder/$FOLDER")
         }
         val resolver = android.contentResolver
-        val uri = resolver.insert(collection, values) ?: throw IOException("Cannot create $fileName")
+        val uri = resolver.insert(collection, values)
+            ?: throw IOException(Language.text(android, R.string.cannot_create_file, fileName))
         try {
-            (resolver.openOutputStream(uri) ?: throw IOException("Cannot open $fileName")).use(write)
+            val out = resolver.openOutputStream(uri)
+                ?: throw IOException(Language.text(android, R.string.cannot_open_file, fileName))
+            out.use(write)
         } catch (error: Throwable) {
             resolver.delete(uri, null, null)
             throw error
@@ -157,7 +167,8 @@ class NyxExportModule(context: Context) : LynxModule(context) {
     }
 
     /** File names cannot hold a colon, so the time reads 12.15AM there. */
-    private fun safe(name: String) = name.replace(':', '.').replace(Regex("[\\\\/*?\"<>|]"), "-").trim().ifEmpty { "Scan" }
+    private fun safe(name: String) = name.replace(':', '.').replace(Regex("[\\\\/*?\"<>|]"), "-").trim()
+        .ifEmpty { Language.text(android, R.string.scan_fallback) }
 
     private companion object {
         const val FOLDER = "NyxScanner"

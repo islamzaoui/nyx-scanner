@@ -160,7 +160,10 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 		share: () => {
 			if (get().sharing) return
 			set({ sharing: true, shareError: "" })
-			shareDocs(picked().map((file) => file.id)).then(
+			shareDocs(
+				picked().map((file) => file.id),
+				i18n.t("home.documents", { count: picked().length })
+			).then(
 				() => set({ sharing: false, selected: new Set() }),
 				(error: Error) =>
 					set({
