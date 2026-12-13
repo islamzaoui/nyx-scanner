@@ -22,6 +22,7 @@
         "@rsbuild/plugin-babel": "2.1.0",
         "@rsbuild/plugin-type-check": "1.6.1",
         "@rstest/core": "0.12.6",
+        "@tanstack/router-generator": "1.169.1",
         "@tanstack/router-plugin": "1.170.1",
         "@testing-library/dom": "10.4.2",
         "@testing-library/jest-dom": "8.0.0",
