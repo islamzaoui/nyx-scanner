@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
             lynxView.sendGlobalEvent("nyxBack", JavaOnlyArray())
         }
 
-        lynxView.renderTemplateUrl("main.lynx.bundle", "")
+        lynxView.renderTemplateUrl(BuildConfig.BUNDLE_URL, "")
     }
 
     override fun onDestroy() {

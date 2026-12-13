@@ -33,8 +33,29 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // Three apps that install side by side: `bun dev` runs dev, `bun preview` debug,
+    // `bun preview --release` release.
     buildTypes {
+        debug {
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "NyxScanner (debug)"
+            buildConfigField("String", "BUNDLE_URL", "\"main.lynx.bundle\"")
+        }
+        // The dev client loads the bundle from `bun dev`, reached over USB through `adb reverse`.
+        create("dev") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".dev"
+            matchingFallbacks += "debug"
+            manifestPlaceholders["appLabel"] = "NyxScanner (dev)"
+            buildConfigField("String", "BUNDLE_URL", "\"http://localhost:3000/main.lynx.bundle\"")
+        }
         release {
+            manifestPlaceholders["appLabel"] = "NyxScanner"
+            buildConfigField("String", "BUNDLE_URL", "\"main.lynx.bundle\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -52,11 +73,18 @@ android {
         jvmTarget = "17"
     }
 
-    sourceSets["main"].assets.srcDir(bundleAssets)
+    // Dev shares the debug build's DevTool, manifest and resources.
+    sourceSets["dev"].setRoot("src/debug")
+    // Dev has no packaged bundle: it always loads from the dev server.
+    for (packaged in listOf("debug", "release")) {
+        sourceSets[packaged].assets.srcDir(bundleAssets)
+    }
 }
 
-tasks.named("preBuild") {
-    dependsOn(copyLynxBundle)
+for (packaged in listOf("Debug", "Release")) {
+    tasks.matching { it.name == "pre${packaged}Build" }.configureEach {
+        dependsOn(copyLynxBundle)
+    }
 }
 
 dependencies {
@@ -93,9 +121,11 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.9.0")
     implementation("com.facebook.fresco:fresco:2.3.0")
 
-    // DevTool is what `agent-lynx` connects to. Debug builds only.
-    debugImplementation("org.lynxsdk.lynx:lynx-devtool:$lynxVersion")
-    debugImplementation("org.lynxsdk.lynx:lynx-service-devtool:$lynxVersion")
+    // DevTool is what `agent-lynx` connects to. Dev and debug builds only.
+    for (config in listOf("debugImplementation", "devImplementation")) {
+        config("org.lynxsdk.lynx:lynx-devtool:$lynxVersion")
+        config("org.lynxsdk.lynx:lynx-service-devtool:$lynxVersion")
+    }
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
