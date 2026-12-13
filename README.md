@@ -40,13 +40,6 @@ android/.../scanner/scan/    detection, warp, filters, storage, PDF
 android/.../scanner/modules/ NyxDocs, NyxImage, NyxExport
 ```
 
-## Tuning filters
-
-Put CamScanner exports of the same crop in
-`filter-refs/<page>/{original,enhance,magic,noshadow,bw,eco,gray}.jpg`, connect a
-phone and run `scripts/compare-filters.sh` (needs `uv`). Each page folder gets a
-`sheet.jpg` comparing both side by side.
-
 ## License
 
 Nyx Scanner is licensed under the [GNU General Public License v3.0 only](LICENSE).
