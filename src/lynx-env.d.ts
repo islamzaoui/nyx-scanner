@@ -29,6 +29,10 @@ interface NyxNativeModules {
 		share(name: string, pages: string, callback: (reply: string) => void): void
 		shareDocs(ids: string, callback: (reply: string) => void): void
 	}
+	NyxSystem: {
+		openUrl(url: string): void
+		setTheme(theme: "dark" | "light"): void
+	}
 }
 
 declare global {
@@ -36,12 +40,9 @@ declare global {
 }
 
 declare module "@lynx-js/types" {
-	// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 	interface GlobalProps {
-		/**
-		 * Define your global properties in this interface.
-		 * These types will be accessible through `lynx.__globalProps`.
-		 */
+		/** The saved theme, set by `MainActivity` before the first render. */
+		theme?: "dark" | "light"
 	}
 
 	interface IntrinsicElements {

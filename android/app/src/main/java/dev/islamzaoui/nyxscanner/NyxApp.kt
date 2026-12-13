@@ -10,6 +10,7 @@ import com.lynx.tasm.service.LynxServiceCenter
 import dev.islamzaoui.nyxscanner.modules.NyxDocsModule
 import dev.islamzaoui.nyxscanner.modules.NyxExportModule
 import dev.islamzaoui.nyxscanner.modules.NyxImageModule
+import dev.islamzaoui.nyxscanner.modules.NyxSystemModule
 import dev.islamzaoui.nyxscanner.scan.Store
 import org.opencv.android.OpenCVLoader
 import kotlin.concurrent.thread
@@ -33,6 +34,7 @@ class NyxApp : Application() {
         LynxEnv.inst().registerModule("NyxDocs", NyxDocsModule::class.java)
         LynxEnv.inst().registerModule("NyxImage", NyxImageModule::class.java)
         LynxEnv.inst().registerModule("NyxExport", NyxExportModule::class.java)
+        LynxEnv.inst().registerModule("NyxSystem", NyxSystemModule::class.java)
 
         // Captured pages of abandoned scans are not referenced by any document.
         val store = Store.of(this)

@@ -22,6 +22,8 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         Host.attach(this)
+        val theme = Theme.load(this)
+        Theme.apply(this, theme)
 
         lynxView = LynxViewBuilder()
             .setThreadStrategyForRendering(ThreadStrategyForRendering.ALL_ON_UI)
@@ -50,7 +52,14 @@ class MainActivity : AppCompatActivity() {
             lynxView.sendGlobalEvent("nyxBack", JavaOnlyArray())
         }
 
+        // Read on the first frame, so a light theme does not flash dark at launch.
+        lynxView.setGlobalProps(mapOf<String, Any>("theme" to theme))
         lynxView.renderTemplateUrl(BuildConfig.BUNDLE_URL, "")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Theme.syncIcon(this)
     }
 
     override fun onDestroy() {

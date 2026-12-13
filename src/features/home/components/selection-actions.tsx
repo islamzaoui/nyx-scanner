@@ -1,10 +1,11 @@
 import { Icon } from "@/lib/components/icon"
 import { Button } from "@/lib/components/ui/button"
 import { Text } from "@/lib/components/ui/text"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 import { useHomeStore, useVisibleFiles } from "../store"
 
 export function SelectionActions() {
+	const colors = useColors()
 	const selected = useHomeStore((state) => state.selected)
 	const sharing = useHomeStore((state) => state.sharing)
 	const shareError = useHomeStore((state) => state.shareError)

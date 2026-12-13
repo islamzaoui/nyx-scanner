@@ -1,10 +1,11 @@
 import { Icon } from "@/lib/components/icon"
 import { Button } from "@/lib/components/ui/button"
 import { Text } from "@/lib/components/ui/text"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 import { useHomeStore } from "../store"
 
 export function ScanButton() {
+	const colors = useColors()
 	const scan = useHomeStore((state) => state.scan)
 
 	return (

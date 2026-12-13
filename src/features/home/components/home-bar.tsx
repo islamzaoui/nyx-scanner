@@ -3,10 +3,11 @@ import { Logo } from "@/lib/components/logo"
 import { Tool } from "@/lib/components/tool"
 import { Bar } from "@/lib/components/ui/screen"
 import { Text } from "@/lib/components/ui/text"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 import { useHomeStore } from "../store"
 
 export function HomeBar() {
+	const colors = useColors()
 	const empty = useHomeStore((state) => !state.query)
 	const setQuery = useHomeStore((state) => state.setQuery)
 	const openSidebar = useHomeStore((state) => state.openSidebar)

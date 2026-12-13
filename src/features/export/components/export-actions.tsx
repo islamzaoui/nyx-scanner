@@ -1,11 +1,12 @@
 import { Icon } from "@/lib/components/icon"
 import { Button } from "@/lib/components/ui/button"
 import { Text } from "@/lib/components/ui/text"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 import { SHARE } from "../constants"
 import { useExportStore } from "../store"
 
 export function ExportActions() {
+	const colors = useColors()
 	const busy = useExportStore((state) => state.busy !== null)
 	const openSave = useExportStore((state) => state.openSave)
 	const run = useExportStore((state) => state.run)

@@ -5,11 +5,12 @@ import { Bar } from "@/lib/components/ui/screen"
 import { Spinner } from "@/lib/components/ui/spinner"
 import { Text } from "@/lib/components/ui/text"
 import { useScanSession } from "@/lib/store/scan-session"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 import { useFilterStore } from "../store"
 
 /** Back, the document name (tap to rename) and Save. */
 export function FilterBar() {
+	const colors = useColors()
 	const name = useScanSession((state) => state.name)
 	const saving = useFilterStore((state) => state.saving)
 	const leave = useFilterStore((state) => state.leave)

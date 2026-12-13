@@ -1,7 +1,7 @@
 import type { IconName } from "@/lib/components/icon"
 import type { FlashMode } from "@/lib/native"
 import type { CaptureMode } from "@/lib/store/scan-session"
-import { colors } from "@/lib/theme"
+import { overlayColors as colors } from "@/lib/theme"
 
 export const MODES: { value: CaptureMode; label: string }[] = [
 	{ value: "single", label: "Single" },

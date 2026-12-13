@@ -1,6 +1,6 @@
 import { Icon, type IconName } from "@/lib/components/icon"
 import { Text } from "@/lib/components/ui/text"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 
 interface EmptyStateProps {
 	icon: IconName
@@ -10,6 +10,7 @@ interface EmptyStateProps {
 
 /** Centred on the whole screen: the bar floats over it. */
 export function EmptyState({ icon, title, hint }: EmptyStateProps) {
+	const colors = useColors()
 	return (
 		<view className="fill center home-empty rise">
 			<view className="empty-mark center">

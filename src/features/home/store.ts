@@ -5,6 +5,7 @@ import {
 	type DocSummary,
 	docs,
 	images,
+	openUrl,
 	shareDocs,
 	THUMBNAIL_SIDE
 } from "@/lib/native"
@@ -33,6 +34,8 @@ interface HomeState {
 	setQuery: (query: string) => void
 	openSidebar: () => void
 	closeSidebar: () => void
+	/** Opens a link from the sidebar in the browser. */
+	openLink: (url: string) => void
 	toggle: (id: string) => void
 	clearSelection: () => void
 	selectAll: () => void
@@ -118,6 +121,7 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 		setQuery: (query) => set({ query }),
 		openSidebar: () => set({ sidebarOpen: true }),
 		closeSidebar: () => set({ sidebarOpen: false }),
+		openLink: (url) => openUrl(url),
 
 		toggle: (id) => {
 			if (get().sharing) return

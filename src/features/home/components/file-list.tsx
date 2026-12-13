@@ -3,12 +3,13 @@ import { useRef } from "@lynx-js/react"
 
 import { Icon } from "@/lib/components/icon"
 import { Skeleton } from "@/lib/components/ui/skeleton"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 import { useHomeStore, useSelecting, useVisibleFiles } from "../store"
 import { EmptyState } from "./empty-state"
 import { FileRow } from "./file-row"
 
 export function FileList() {
+	const colors = useColors()
 	const loaded = useHomeStore((state) => state.files !== null)
 	const query = useHomeStore((state) => state.query.trim())
 	const selected = useHomeStore((state) => state.selected)

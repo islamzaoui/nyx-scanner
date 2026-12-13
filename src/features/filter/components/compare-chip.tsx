@@ -2,7 +2,7 @@ import { clsx } from "clsx"
 
 import { Icon } from "@/lib/components/icon"
 import { Text } from "@/lib/components/ui/text"
-import { colors } from "@/lib/theme"
+import { overlayColors as colors } from "@/lib/theme"
 import { useFilterStore } from "../store"
 
 export function CompareChip() {

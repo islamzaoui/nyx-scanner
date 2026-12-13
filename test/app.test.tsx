@@ -50,6 +50,10 @@ const removeCalls: string[] = []
 const exportCalls: string[] = []
 /** Document id lists native was asked to share. */
 const shareCalls: string[][] = []
+/** Links native was asked to open, in order. */
+const openedUrls: string[] = []
+/** Themes native was asked to save, in order. */
+const savedThemes: string[] = []
 
 Object.assign(globalThis, {
 	NativeModules: {
@@ -75,6 +79,10 @@ Object.assign(globalThis, {
 				else done(JSON.stringify({ data: `/render/${id}.jpg` }))
 			},
 			prerender: () => {}
+		},
+		NyxSystem: {
+			openUrl: (url: string) => openedUrls.push(url),
+			setTheme: (theme: string) => savedThemes.push(theme)
 		}
 	}
 })
@@ -286,7 +294,7 @@ test("home renders missing thumbnails on demand instead of blocking the list", a
 	}
 })
 
-test("home search filters by name and the menu toggles the empty sidebar", async () => {
+test("home search filters by name and the menu toggles the sidebar", async () => {
 	const native = (
 		globalThis as unknown as {
 			NativeModules: { NyxDocs: Record<string, unknown> }
@@ -320,6 +328,11 @@ test("home search filters by name and the menu toggles the empty sidebar", async
 		const { container, findByText, unmount } = render(
 			<RouterProvider router={homeRouter} />
 		)
+		const find = (selector: string) => {
+			const element = container.querySelector(selector)
+			if (!element) throw new Error(`${selector} not found`)
+			return element
+		}
 		const listInfo = () =>
 			container.querySelector("list")?.getAttribute("update-list-info") ?? ""
 		const searchInput = () => {
@@ -368,6 +381,27 @@ test("home search filters by name and the menu toggles the empty sidebar", async
 		await waitFor(() =>
 			expect(container.querySelector(".drawer__surface")).not.toBeNull()
 		)
+
+		// Its links open in the browser.
+		fireEvent.tap(find('[accessibility-label="Source code"]'))
+		fireEvent.tap(find('[accessibility-label="Report an issue"]'))
+		expect(openedUrls).toEqual([
+			"https://github.com/islamzaoui/nyx-scanner",
+			"https://github.com/islamzaoui/nyx-scanner/issues/new/choose"
+		])
+
+		// The switch restyles the app and saves the theme natively.
+		expect(container.querySelector(".theme-dark")).not.toBeNull()
+		fireEvent.tap(find('[accessibility-label="Dark mode, on"]'))
+		await waitFor(() =>
+			expect(container.querySelector(".theme-light")).not.toBeNull()
+		)
+		expect(savedThemes).toEqual(["light"])
+		fireEvent.tap(find('[accessibility-label="Dark mode, off"]'))
+		await waitFor(() =>
+			expect(container.querySelector(".theme-dark")).not.toBeNull()
+		)
+
 		const backdrop = container.querySelector(".drawer-backdrop")
 		if (!backdrop) throw new Error("Sidebar backdrop not found")
 		fireEvent.tap(backdrop)

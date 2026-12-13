@@ -3,7 +3,7 @@ import { clsx } from "clsx"
 import { Icon } from "@/lib/components/icon"
 import { Text } from "@/lib/components/ui/text"
 import { type DocSummary, fileUri } from "@/lib/native"
-import { colors } from "@/lib/theme"
+import { useColors } from "@/lib/theme"
 import { describeFile } from "../utils"
 
 interface FileRowProps {
@@ -13,6 +13,7 @@ interface FileRowProps {
 }
 
 export function FileRow({ file, selecting, checked }: FileRowProps) {
+	const colors = useColors()
 	return (
 		<view className={clsx("row", checked && "row--selected")}>
 			<image

@@ -128,6 +128,18 @@ export function shareDocs(ids: string[]) {
 	)
 }
 
+/** Opens a web link in the browser. */
+export function openUrl(url: string) {
+	"background only"
+	NativeModules.NyxSystem.openUrl(url)
+}
+
+/** Saves the theme and recolours the system bars to match. */
+export function setNativeTheme(theme: "dark" | "light") {
+	"background only"
+	NativeModules.NyxSystem.setTheme(theme)
+}
+
 /** Calls a method on a native element found by its `id`. */
 export function invokeElement<T>(id: string, method: string): Promise<T> {
 	"background only"
