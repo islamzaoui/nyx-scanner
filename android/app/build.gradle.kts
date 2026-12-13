@@ -19,6 +19,22 @@ val copyLynxBundle by tasks.registering(Sync::class) {
     }
 }
 
+// lynx-processor does not declare itself incremental, so every Kotlin change reran it over the whole
+// module. Kapt only reads that declaration from inside the processor's own jar, so this repackages
+// the jar with kapt/META-INF/gradle/incremental.annotation.processors added. Its processors record no
+// originating elements, which rules out "isolating"; "aggregating" still lets kapt skip them when no
+// annotated source changed.
+val lynxProcessor: Configuration by configurations.creating { isTransitive = false }
+val incrementalLynxProcessor by tasks.registering(Jar::class) {
+    archiveFileName.set("lynx-processor-incremental.jar")
+    destinationDirectory.set(layout.buildDirectory.dir("kaptProcessors"))
+    // A byte-identical jar on every run, so kapt never sees a changed processor and reruns everything.
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+    from(lynxProcessor.elements.map { jars -> jars.map { zipTree(it) } })
+    from("kapt")
+}
+
 android {
     namespace = "com.nyx.scanner"
     compileSdk = 36
@@ -112,7 +128,12 @@ dependencies {
         }
     }
     compileOnly("org.lynxsdk.lynx:lynx-processor:$lynxVersion")
-    kapt("org.lynxsdk.lynx:lynx-processor:$lynxVersion")
+    lynxProcessor("org.lynxsdk.lynx:lynx-processor:$lynxVersion")
+    kapt(files(incrementalLynxProcessor))
+    // lynx-processor's runtime dependencies, minus auto-service: that one only builds the processor,
+    // and on the kapt path it is one more processor that is not incremental.
+    kapt("com.squareup:javapoet:1.11.1")
+    kapt("androidx.annotation:annotation:1.0.0")
 
     implementation("org.lynxsdk.lynx:lynx-service-log:$lynxVersion")
     implementation("org.lynxsdk.lynx:lynx-service-http:$lynxVersion")

@@ -1,0 +1,5 @@
+com.lynx.jsbridge.jsi.LynxJSPropertyProcessor,aggregating
+com.lynx.processor.LynxBehaviorProcessor,aggregating
+com.lynx.processor.LynxLibraryProcessor,aggregating
+com.lynx.processor.LynxPropsProcessor,aggregating
+com.lynx.processor.LynxUIMethodsProcessor,aggregating
