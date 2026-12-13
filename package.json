@@ -1,16 +1,19 @@
 {
 	"name": "nyx-scanner",
-	"version": "1.0.0",
+	"version": "0.0.0",
 	"type": "module",
 	"private": true,
 	"license": "GPL-3.0-only",
 	"scripts": {
+		"prepare": "husky || echo ''",
 		"dev": "bun scripts/dev.ts",
 		"build": "bun scripts/build.ts",
 		"preview": "bun scripts/preview.ts",
+		"typecheck": "tsc -b",
 		"lint": "biome check",
 		"lint:fix": "biome check --write",
-		"test": "rstest run"
+		"test": "rstest run",
+		"tegami": "bun scripts/tegami.ts"
 	},
 	"dependencies": {
 		"@lynx-js/lynx-ui": "3.144.0",
@@ -37,7 +40,10 @@
 		"@types/react": "19.3.3",
 		"agent-lynx": "0.16.4",
 		"babel-plugin-react-compiler": "1.0.0",
+		"husky": "9.1.7",
 		"jsdom": "31.2.0",
+		"lint-staged": "17.7.0",
+		"tegami": "1.5.0",
 		"typescript": "6.0.3"
 	},
 	"patchedDependencies": {
@@ -45,6 +51,9 @@
 	},
 	"engines": {
 		"node": "^20.19.0 || >=22.12.0"
+	},
+	"lint-staged": {
+		"*": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
 	},
 	"packageManager": "bun@1.4.5"
 }
