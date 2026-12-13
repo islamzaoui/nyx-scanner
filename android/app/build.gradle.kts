@@ -4,6 +4,17 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
 }
 
+// The version is set by Tegami in the root package.json; versionCode is derived from it, so
+// 1.2.3 becomes 1_002_003. Prerelease suffixes are dropped.
+val appVersion = (groovy.json.JsonSlurper().parse(rootProject.file("../package.json")) as Map<*, *>)["version"] as String
+val appVersionCode = appVersion.substringBefore('-').split('.').map(String::toInt)
+    .let { (major, minor, patch) -> (major * 1_000_000 + minor * 1_000 + patch).coerceAtLeast(1) }
+
+// Release builds are signed with the key these point at; without them they fall back to the debug key.
+// A relative NYX_KEYSTORE_FILE (as in .env) is resolved from the repo root.
+val releaseKeystore = System.getenv("NYX_KEYSTORE_FILE")?.takeIf(String::isNotBlank)
+    ?.let { rootProject.projectDir.parentFile.resolve(it) }
+
 val lynxVersion = "4.2.0"
 val cameraVersion = "1.4.2"
 
@@ -43,13 +54,24 @@ android {
         applicationId = "dev.islamzaoui.nyxscanner"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersion
         ndk { abiFilters += "arm64-v8a" }
     }
 
     buildFeatures {
         buildConfig = true
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("NYX_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("NYX_KEY_ALIAS")
+                keyPassword = System.getenv("NYX_KEY_PASSWORD")
+            }
+        }
     }
 
     // Three apps that install side by side: `bun dev` runs dev, `bun preview` debug,
@@ -74,8 +96,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // TODO: replace with a private key before distributing the APK.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

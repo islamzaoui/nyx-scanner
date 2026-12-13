@@ -6,7 +6,7 @@ body:
     id: idea
     attributes:
       label: Your idea
-      description: What would you like Nyx Scanner to do, and why would it help?
+      description: What would you like NyxScanner to do, and why would it help?
     validations:
       required: true
   - type: textarea

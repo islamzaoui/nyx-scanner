@@ -20,7 +20,7 @@ export function HomeSidebar() {
 				<view className="side__head">
 					<Logo size={48} />
 					<view className="side__brand">
-						<Text className="side__name">Nyx Scanner</Text>
+						<Text className="side__name">NyxScanner</Text>
 						<Text className="side__tagline">Scan, clean up, share</Text>
 					</view>
 				</view>
