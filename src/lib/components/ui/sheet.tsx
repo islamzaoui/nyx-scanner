@@ -9,6 +9,7 @@ import { clsx } from "clsx"
 
 import { Icon, type IconName } from "@/lib/components/icon"
 import { usePresence } from "@/lib/hooks/use-presence"
+import { useColors } from "@/lib/theme"
 import { Text } from "./text"
 
 /** Length of the exit animation; must match `.sheet-out`. */
@@ -102,11 +103,14 @@ export function SheetItem({
 	icon,
 	label,
 	hint,
+	selected,
 	onClick
 }: {
 	icon: IconName
 	label: string
-	hint: string
+	hint?: string
+	/** Marks the current choice with a check. */
+	selected?: boolean
 	onClick: () => void
 }) {
 	return (
@@ -121,8 +125,18 @@ export function SheetItem({
 			<Icon name={icon} />
 			<view className="sheet-item__body">
 				<Text className="sheet-item__label">{label}</Text>
-				<Text className="dim">{hint}</Text>
+				{hint ? <Text className="dim">{hint}</Text> : null}
 			</view>
+			{selected ? <SelectedMark /> : null}
 		</Pressable>
+	)
+}
+
+function SelectedMark() {
+	const colors = useColors()
+	return (
+		<view className="sheet-item__check">
+			<Icon name="check" size={20} color={colors.primary} />
+		</view>
 	)
 }

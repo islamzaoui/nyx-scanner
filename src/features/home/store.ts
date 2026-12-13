@@ -1,6 +1,6 @@
 import { create } from "zustand"
 import { useShallow } from "zustand/react/shallow"
-
+import { i18n, type LanguageSetting, useLocale } from "@/lib/i18n"
 import {
 	type DocSummary,
 	docs,
@@ -18,6 +18,8 @@ interface HomeState {
 	files: DocSummary[] | null
 	query: string
 	sidebarOpen: boolean
+	/** The language sheet, opened from the sidebar and shown over it. */
+	languageOpen: boolean
 	/** Ids picked by long press; any at all puts the list in selection mode. */
 	selected: ReadonlySet<string>
 	sharing: boolean
@@ -34,6 +36,10 @@ interface HomeState {
 	setQuery: (query: string) => void
 	openSidebar: () => void
 	closeSidebar: () => void
+	openLanguage: () => void
+	closeLanguage: () => void
+	/** Switches the UI language and closes the sheet; the sidebar stays open. */
+	pickLanguage: (setting: LanguageSetting) => void
 	/** Opens a link from the sidebar in the browser. */
 	openLink: (url: string) => void
 	toggle: (id: string) => void
@@ -52,6 +58,7 @@ interface HomeState {
 const transient = {
 	query: "",
 	sidebarOpen: false,
+	languageOpen: false,
 	selected: new Set<string>() as ReadonlySet<string>,
 	sharing: false,
 	shareError: "",
@@ -121,6 +128,12 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 		setQuery: (query) => set({ query }),
 		openSidebar: () => set({ sidebarOpen: true }),
 		closeSidebar: () => set({ sidebarOpen: false }),
+		openLanguage: () => set({ languageOpen: true }),
+		closeLanguage: () => set({ languageOpen: false }),
+		pickLanguage: (setting) => {
+			useLocale.getState().setLanguage(setting)
+			set({ languageOpen: false })
+		},
 		openLink: (url) => openUrl(url),
 
 		toggle: (id) => {
@@ -150,7 +163,10 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 			shareDocs(picked().map((file) => file.id)).then(
 				() => set({ sharing: false, selected: new Set() }),
 				(error: Error) =>
-					set({ sharing: false, shareError: `Share failed: ${error.message}` })
+					set({
+						sharing: false,
+						shareError: i18n.t("home.shareFailed", { message: error.message })
+					})
 			)
 		},
 
@@ -161,8 +177,8 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 				deleting: targets,
 				deleteTitle:
 					targets.length === 1
-						? `Delete "${first.name}"?`
-						: `Delete ${targets.length} documents?`
+						? i18n.t("home.deleteOne", { name: first.name })
+						: i18n.t("home.deleteMany", { count: targets.length })
 			})
 		},
 		cancelDelete: () => set({ deleting: null }),
@@ -201,8 +217,9 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 		},
 
 		back: () => {
-			const { deleting, sidebarOpen, selected } = get()
+			const { deleting, languageOpen, sidebarOpen, selected } = get()
 			if (deleting) get().cancelDelete()
+			else if (languageOpen) get().closeLanguage()
 			else if (sidebarOpen) get().closeSidebar()
 			else if (selected.size > 0) get().clearSelection()
 			else docs.exit()

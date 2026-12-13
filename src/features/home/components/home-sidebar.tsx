@@ -5,11 +5,13 @@ import { Icon, type IconName } from "@/lib/components/icon"
 import { Logo } from "@/lib/components/logo"
 import { Sidebar } from "@/lib/components/ui/sidebar"
 import { Text } from "@/lib/components/ui/text"
+import { ENDONYMS, useLocale, useT } from "@/lib/i18n"
 import { useColors, useTheme } from "@/lib/theme"
 import { AUTHOR, AUTHOR_URL, ISSUES_URL, REPO_URL } from "../constants"
 import { useHomeStore } from "../store"
 
 export function HomeSidebar() {
+	const t = useT()
 	const open = useHomeStore((state) => state.sidebarOpen)
 	const closeSidebar = useHomeStore((state) => state.closeSidebar)
 	const openLink = useHomeStore((state) => state.openLink)
@@ -21,25 +23,26 @@ export function HomeSidebar() {
 					<Logo size={48} />
 					<view className="side__brand">
 						<Text className="side__name">NyxScanner</Text>
-						<Text className="side__tagline">Scan, clean up, share</Text>
+						<Text className="side__tagline">{t("side.tagline")}</Text>
 					</view>
 				</view>
 
-				<Text className="side__label">Appearance</Text>
+				<Text className="side__label">{t("side.appearance")}</Text>
 				<ThemeItem />
+				<LanguageItem />
 
 				<view className="fill" />
 
 				<SideItem
 					icon="feedback"
-					label="Report an issue"
-					hint="Bugs, ideas or suggestions"
+					label={t("side.report")}
+					hint={t("side.reportHint")}
 					onClick={() => openLink(ISSUES_URL)}
 				/>
 				<SideItem
 					icon="code"
-					label="Source code"
-					hint="Browse it on GitHub"
+					label={t("side.source")}
+					hint={t("side.sourceHint")}
 					onClick={() => openLink(REPO_URL)}
 				/>
 
@@ -51,7 +54,7 @@ export function HomeSidebar() {
 							onClick={() => openLink(AUTHOR_URL)}
 							buttonProps={{
 								"accessibility-element": true,
-								"accessibility-label": `${AUTHOR}, open website`
+								"accessibility-label": t("side.author", { author: AUTHOR })
 							}}
 						>
 							<Text className="side__link">{AUTHOR}</Text>
@@ -94,9 +97,11 @@ function SideItem({ icon, label, hint, onClick }: SideItemProps) {
 }
 
 function ThemeItem() {
+	const t = useT()
 	const colors = useColors()
 	const dark = useTheme((state) => state.theme === "dark")
 	const toggle = useTheme((state) => state.toggle)
+	const state = dark ? t("side.on") : t("side.off")
 
 	return (
 		<Pressable
@@ -104,16 +109,47 @@ function ThemeItem() {
 			onClick={toggle}
 			buttonProps={{
 				"accessibility-element": true,
-				"accessibility-label": dark ? "Dark mode, on" : "Dark mode, off"
+				"accessibility-label": dark
+					? t("side.darkModeOn")
+					: t("side.darkModeOff")
 			}}
 		>
 			<Icon name={dark ? "moon" : "sun"} size={22} color={colors.primary} />
 			<view className="side-item__body">
-				<Text className="side-item__label">Dark mode</Text>
-				<Text className="side-item__hint">{dark ? "On" : "Off"}</Text>
+				<Text className="side-item__label">{t("side.darkMode")}</Text>
+				<Text className="side-item__hint">{state}</Text>
 			</view>
 			<view className={clsx("switch", dark && "switch--on")}>
 				<view className="switch__thumb" />
+			</view>
+		</Pressable>
+	)
+}
+
+/** Shows the language in use; opens the sheet that changes it. */
+function LanguageItem() {
+	const t = useT()
+	const colors = useColors()
+	const setting = useLocale((state) => state.setting)
+	const openLanguage = useHomeStore((state) => state.openLanguage)
+	const current =
+		setting === "system" ? t("language.system") : ENDONYMS[setting]
+
+	return (
+		<Pressable
+			className="side-item"
+			onClick={openLanguage}
+			buttonProps={{
+				"accessibility-element": true,
+				"accessibility-label": t("side.languageState", {
+					language: current
+				})
+			}}
+		>
+			<Icon name="globe" size={22} color={colors.primary} />
+			<view className="side-item__body">
+				<Text className="side-item__label">{t("side.language")}</Text>
+				<Text className="side-item__hint">{current}</Text>
 			</view>
 		</Pressable>
 	)
