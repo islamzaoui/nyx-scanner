@@ -1,6 +1,5 @@
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
-import { pluginQRCode } from "@lynx-js/qrcode-rsbuild-plugin"
 import { pluginReactLynx } from "@lynx-js/react-rsbuild-plugin"
 import { defineConfig } from "@lynx-js/rspeedy"
 import { pluginBabel } from "@rsbuild/plugin-babel"
@@ -11,6 +10,12 @@ const require = createRequire(import.meta.url)
 const srcDir = fileURLToPath(new URL("./src", import.meta.url))
 
 export default defineConfig({
+	server: {
+		// The debug APK reaches the dev server, and its HMR socket, through `adb reverse tcp:3000`.
+		host: "localhost",
+		port: 3000,
+		strictPort: true
+	},
 	output: {
 		// The APK packages only the bundle, so images must be inlined into it.
 		dataUriLimit: 1024 * 1024
@@ -34,12 +39,6 @@ export default defineConfig({
 		}
 	},
 	plugins: [
-		pluginQRCode({
-			schema(url) {
-				// We use `?fullscreen=true` to open the page in LynxExplorer in full screen mode
-				return `${url}?fullscreen=true`
-			}
-		}),
 		// lynx-ui's SwipeAction (delete on the home list) needs the gesture system.
 		pluginReactLynx({ enableNewGesture: true }),
 		pluginBabel({

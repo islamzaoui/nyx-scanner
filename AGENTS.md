@@ -15,7 +15,7 @@ Read docs below in advance to help you understand the library or frameworks this
 
 - `bun build` - Build the app for production
 
-- `bun preview` - Preview the production build locally
+- `bun preview` - Build the debug APK (`--release` for release), install it and open the app
 
 - `bun test` - Run the tests with Rstest
 
