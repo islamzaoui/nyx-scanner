@@ -15,9 +15,9 @@ bun preview           # builds, installs and opens NyxScanner (debug)
 bun preview --release # builds, installs and opens NyxScanner
 ```
 
-The three are separate apps (`com.nyx.scanner.dev`, `com.nyx.scanner.debug`,
-`com.nyx.scanner`), so they install side by side with their own data. The scripts
-live in `scripts/*.ts`.
+The three are separate apps (`dev.islamzaoui.nyxscanner.dev`,
+`dev.islamzaoui.nyxscanner.debug`, `dev.islamzaoui.nyxscanner`), so they install side by
+side with their own data. The scripts live in `scripts/*.ts`.
 
 NyxScanner (dev) has no packaged bundle: it loads it from `localhost:3000` on the
 computer through `adb reverse`. `bun dev` rebuilds and reinstalls it first, so Kotlin
@@ -32,12 +32,12 @@ release APK (arm64 only, signed with the debug key).
 ## Layout
 
 ```
-src/routes/                  one file per screen: home (index), capture, transform, filter, crop, export, reorder
-src/lib/native/              typed bridge to the Kotlin modules
-src/lib/store/               the pages being edited
-android/.../scanner/ui/      <nyx-camera>, <nyx-crop>, <nyx-warp>
-android/.../scanner/scan/    detection, warp, filters, storage, PDF
-android/.../scanner/modules/ NyxDocs, NyxImage, NyxExport
+src/routes/                     one file per screen: home (index), capture, transform, filter, crop, export, reorder
+src/lib/native/                 typed bridge to the Kotlin modules
+src/lib/store/                  the pages being edited
+android/.../nyxscanner/ui/      <nyx-camera>, <nyx-crop>, <nyx-warp>
+android/.../nyxscanner/scan/    detection, warp, filters, storage, PDF
+android/.../nyxscanner/modules/ NyxDocs, NyxImage, NyxExport
 ```
 
 ## License

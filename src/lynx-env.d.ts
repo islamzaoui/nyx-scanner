@@ -1,6 +1,6 @@
 import type { BaseEvent, StandardProps } from "@lynx-js/types"
 
-/** Modules implemented in `android/app/src/main/java/com/nyx/scanner/modules`. */
+/** Modules implemented in `android/app/src/main/java/dev/islamzaoui/nyxscanner/modules`. */
 interface NyxNativeModules {
 	NyxDocs: {
 		list(callback: (reply: string) => void): void

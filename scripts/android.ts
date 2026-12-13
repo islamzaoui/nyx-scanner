@@ -16,9 +16,9 @@ export const devBundleUrl = `http://localhost:${devPort}/main.lynx.bundle`
 export type Variant = "dev" | "debug" | "release"
 
 const appIds: Record<Variant, string> = {
-	dev: "com.nyx.scanner.dev",
-	debug: "com.nyx.scanner.debug",
-	release: "com.nyx.scanner"
+	dev: "dev.islamzaoui.nyxscanner.dev",
+	debug: "dev.islamzaoui.nyxscanner.debug",
+	release: "dev.islamzaoui.nyxscanner"
 }
 
 export const variantFromArgs = (): Variant =>
@@ -58,6 +58,6 @@ export async function install(variant: Variant): Promise<void> {
 
 export async function launch(variant: Variant): Promise<void> {
 	await run(
-		$`adb shell am start -n ${appIds[variant]}/com.nyx.scanner.MainActivity`
+		$`adb shell am start -n ${appIds[variant]}/dev.islamzaoui.nyxscanner.MainActivity`
 	)
 }

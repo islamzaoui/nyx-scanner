@@ -36,11 +36,11 @@ val incrementalLynxProcessor by tasks.registering(Jar::class) {
 }
 
 android {
-    namespace = "com.nyx.scanner"
+    namespace = "dev.islamzaoui.nyxscanner"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nyx.scanner"
+        applicationId = "dev.islamzaoui.nyxscanner"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
