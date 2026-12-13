@@ -1,0 +1,40 @@
+import { clsx } from "clsx"
+
+import { Icon } from "@/lib/components/icon"
+import { Text } from "@/lib/components/ui/text"
+import { type DocSummary, fileUri } from "@/lib/native"
+import { colors } from "@/lib/theme"
+import { describeFile } from "../utils"
+
+interface FileRowProps {
+	file: DocSummary
+	selecting: boolean
+	checked: boolean
+}
+
+export function FileRow({ file, selecting, checked }: FileRowProps) {
+	return (
+		<view className={clsx("row", checked && "row--selected")}>
+			<image
+				className="row__thumb"
+				mode="aspectFill"
+				src={fileUri(file.thumbnail)}
+			/>
+			<view className="row__body">
+				<Text className="row__title" maxLines={1}>
+					{file.name}
+				</Text>
+				<Text className="supporting">{describeFile(file)}</Text>
+			</view>
+			{selecting ? (
+				<view
+					className={clsx("row__check center", checked && "row__check--on")}
+				>
+					{checked ? (
+						<Icon name="check" size={16} color={colors.onPrimary} />
+					) : null}
+				</view>
+			) : null}
+		</view>
+	)
+}

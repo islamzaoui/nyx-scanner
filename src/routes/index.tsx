@@ -1,7 +1,36 @@
+import { useEffect } from "@lynx-js/react"
 import { createFileRoute } from "@tanstack/react-router"
-
-import { HomeScreen } from "@/screens/home-screen"
+import { DeletePrompt } from "@/features/home/components/delete-prompt"
+import { FileList } from "@/features/home/components/file-list"
+import { HomeBar } from "@/features/home/components/home-bar"
+import { HomeSidebar } from "@/features/home/components/home-sidebar"
+import { ScanButton } from "@/features/home/components/scan-button"
+import { SelectionActions } from "@/features/home/components/selection-actions"
+import { SelectionBar } from "@/features/home/components/selection-bar"
+import { useHomeStore, useSelecting } from "@/features/home/store"
+import { Screen } from "@/lib/components/ui/screen"
+import { useBack } from "@/lib/hooks/use-back"
+import { useResetOnLeave } from "@/lib/hooks/use-reset-on-leave"
 
 export const Route = createFileRoute("/")({
 	component: HomeScreen
 })
+
+function HomeScreen() {
+	const { load, back, reset } = useHomeStore.getState()
+	const selecting = useSelecting()
+	useBack(back)
+	useResetOnLeave(reset)
+	useEffect(load, [])
+
+	return (
+		<Screen depth={0}>
+			<FileList />
+			<HomeBar />
+			{selecting ? <SelectionBar /> : null}
+			{selecting ? <SelectionActions /> : <ScanButton />}
+			<DeletePrompt />
+			<HomeSidebar />
+		</Screen>
+	)
+}

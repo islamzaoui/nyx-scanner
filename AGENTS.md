@@ -9,6 +9,14 @@ Read docs below in advance to help you understand the library or frameworks this
 - Lynx: [llms.txt](https://lynxjs.org/next/llms.txt), **REQUIRED**.
   While dealing with a Lynx task, an agent **MUST** read this doc because it is an entry point of all available docs about Lynx.
 
+## Structure
+
+- `src/routes/*` declare a route and compose its screen from feature components, wiring `useBack` / `useResetOnLeave`; no state or logic.
+- `src/features/<name>/` holds a screen's logic: `store.ts` (zustand state and actions), `constants.ts`, `utils.ts`, `components/`.
+- Stores navigate with `navigate()` from `@/lib/navigation`, not `useNavigate`.
+- Per-screen stores are reset on unmount with `useResetOnLeave(store.reset)`.
+- `src/lib/` is shared: native bridge, session store, hooks, generic components.
+
 ## Commands
 
 - `bun dev` - Start the dev server

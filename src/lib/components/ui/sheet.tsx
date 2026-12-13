@@ -2,14 +2,13 @@ import { Button as Pressable } from "@lynx-js/lynx-ui"
 import {
 	type ReactNode,
 	runOnBackground,
-	useEffect,
-	useMainThreadRef,
-	useState
+	useMainThreadRef
 } from "@lynx-js/react"
 import type { MainThread } from "@lynx-js/types"
 import { clsx } from "clsx"
 
 import { Icon, type IconName } from "@/lib/components/icon"
+import { usePresence } from "@/lib/hooks/use-presence"
 import { Text } from "./text"
 
 /** Length of the exit animation; must match `.sheet-out`. */
@@ -32,15 +31,7 @@ interface SheetProps {
  * touches as soon as it starts closing.
  */
 export function Sheet({ open, title, onClose, children }: SheetProps) {
-	const [mounted, setMounted] = useState(open)
-	if (open && !mounted) setMounted(true)
-
-	useEffect(() => {
-		if (open) return
-		const timer = setTimeout(() => setMounted(false), SHEET_EXIT_MS)
-		return () => clearTimeout(timer)
-	}, [open])
-
+	const present = usePresence(open, SHEET_EXIT_MS)
 	const surface = useMainThreadRef<MainThread.Element>(null)
 	const drag = useMainThreadRef({ start: 0, by: 0 })
 
@@ -77,7 +68,7 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
 		})
 	}
 
-	if (!open && !mounted) return null
+	if (!present) return null
 	return (
 		<view className="sheet-layer" user-interaction-enabled={open}>
 			<view

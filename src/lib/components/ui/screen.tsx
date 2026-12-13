@@ -25,6 +25,12 @@ export function Screen({
 }
 
 /** The top app bar: a leading action, a title and trailing actions. */
-export function Bar({ children }: { children?: ReactNode }) {
-	return <view className="appbar">{children}</view>
+export function Bar({
+	children,
+	className
+}: {
+	children?: ReactNode
+	className?: string
+}) {
+	return <view className={clsx("appbar", className)}>{children}</view>
 }

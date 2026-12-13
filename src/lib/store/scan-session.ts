@@ -38,7 +38,7 @@ interface ScanSession {
 export function defaultName(date: Date) {
 	const two = (value: number) => String(value).padStart(2, "0")
 	const hours = date.getHours()
-	const time = `${two(hours % 12 || 12)}:${two(date.getMinutes())}${hours < 12 ? "AM" : "PM"}`
+	const time = `${two(hours % 12 || 12)}:${two(date.getMinutes())} ${hours < 12 ? "AM" : "PM"}`
 	return `Scan ${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${time}`
 }
 

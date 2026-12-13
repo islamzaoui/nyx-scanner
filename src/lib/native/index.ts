@@ -120,6 +120,14 @@ export function exportPages(kind: ExportKind, name: string, pages: Page[]) {
 	)
 }
 
+/** Opens the share sheet with one PDF per document. */
+export function shareDocs(ids: string[]) {
+	"background only"
+	return call<null>((done) =>
+		NativeModules.NyxExport.shareDocs(JSON.stringify(ids), done)
+	)
+}
+
 /** Calls a method on a native element found by its `id`. */
 export function invokeElement<T>(id: string, method: string): Promise<T> {
 	"background only"

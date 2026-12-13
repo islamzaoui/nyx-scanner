@@ -54,19 +54,46 @@ class NyxExportModule(context: Context) : LynxModule(context) {
 
     @LynxMethod
     fun share(name: String, pages: String, callback: Callback) = worker.reply(callback) {
-        val directory = File(android.cacheDir, "share").apply {
-            deleteRecursively()
-            mkdirs()
-        }
-        val file = File(directory, "${safe(name)}.pdf")
-        file.outputStream().use { PdfWriter.write(it, jpegPages(renderFull(pages))) }
-        val uri = FileProvider.getUriForFile(android, "${android.packageName}.files", file)
-        val send = Intent(Intent.ACTION_SEND)
-            .setType("application/pdf")
-            .putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        Host.activity?.let { it.runOnUiThread { it.startActivity(Intent.createChooser(send, name)) } }
+        send(name, listOf(writeShared(shareDirectory(), name, pages)))
         null
+    }
+
+    /** Shares several documents at once, one PDF each. `ids` is a JSON array. */
+    @LynxMethod
+    fun shareDocs(ids: String, callback: Callback) = worker.reply(callback) {
+        val items = JSONArray(ids)
+        val directory = shareDirectory()
+        val files = (0 until items.length()).map {
+            val doc = store.get(items.getString(it))
+            writeShared(directory, doc.getString("name"), doc.getJSONArray("pages").toString())
+        }
+        send(files.singleOrNull()?.nameWithoutExtension ?: "${files.size} documents", files)
+        null
+    }
+
+    private fun shareDirectory() = File(android.cacheDir, "share").apply {
+        deleteRecursively()
+        mkdirs()
+    }
+
+    private fun writeShared(directory: File, name: String, pages: String): File {
+        var file = File(directory, "${safe(name)}.pdf")
+        var copy = 2
+        while (file.exists()) file = File(directory, "${safe(name)} (${copy++}).pdf")
+        file.outputStream().use { PdfWriter.write(it, jpegPages(renderFull(pages))) }
+        return file
+    }
+
+    private fun send(title: String, files: List<File>) {
+        val uris = files.map { FileProvider.getUriForFile(android, "${android.packageName}.files", it) }
+        val intent = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris.first())
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE)
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        }
+        intent.setType("application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        Host.activity?.let { it.runOnUiThread { it.startActivity(Intent.createChooser(intent, title)) } }
     }
 
     private fun renderFull(pages: String): List<File> {

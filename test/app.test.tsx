@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom"
 import {
 	act,
+	createEvent,
 	fireEvent,
 	render,
 	renderHook,
@@ -15,6 +16,7 @@ import {
 } from "@tanstack/react-router"
 
 import { App } from "../src/app/App"
+import { filterFiles, restoreFile } from "../src/features/home/utils"
 import { Confirm } from "../src/lib/components/confirm"
 import {
 	priorityPages,
@@ -24,7 +26,6 @@ import {
 import type { DocSummary, Page } from "../src/lib/native"
 import { defaultName, useScanSession } from "../src/lib/store/scan-session"
 import { routeTree } from "../src/route-tree.generated"
-import { restoreFile } from "../src/screens/home-screen"
 
 const reply = (data: unknown) => (done: (reply: string) => void) =>
 	done(JSON.stringify({ data }))
@@ -47,6 +48,8 @@ const emptyRenders = new Set<string>()
 const removeCalls: string[] = []
 /** Export kinds native was asked for, in order. */
 const exportCalls: string[] = []
+/** Document id lists native was asked to share. */
+const shareCalls: string[][] = []
 
 Object.assign(globalThis, {
 	NativeModules: {
@@ -86,6 +89,8 @@ const completeHeld = (id: string) => {
 test("starts a scan from the empty home screen", async () => {
 	const { container, findByText } = render(<App />)
 	expect(await findByText("No scans yet")).toBeInTheDocument()
+	// Centred against the whole screen, not just the space below the top bar.
+	expect(container.querySelector(".home-empty")).not.toBeNull()
 
 	const scan = container.querySelector('[accessibility-label="Scan"]')
 	if (!scan) throw new Error("Scan button not found")
@@ -281,6 +286,203 @@ test("home renders missing thumbnails on demand instead of blocking the list", a
 	}
 })
 
+test("home search filters by name and the menu toggles the empty sidebar", async () => {
+	const native = (
+		globalThis as unknown as {
+			NativeModules: { NyxDocs: Record<string, unknown> }
+		}
+	).NativeModules.NyxDocs
+	native.list = reply([
+		{
+			id: "doc-1",
+			name: "Alpha scan",
+			updatedAt: 2000,
+			pageCount: 2,
+			thumbnail: "/thumb/doc-1.jpg",
+			firstPage: null
+		},
+		{
+			id: "doc-2",
+			name: "Beta scan",
+			updatedAt: 1000,
+			pageCount: 1,
+			thumbnail: "/thumb/doc-2.jpg",
+			firstPage: null
+		}
+	])
+
+	try {
+		const homeRouter = createRouter({
+			routeTree,
+			history: createMemoryHistory({ initialEntries: ["/"] }),
+			isServer: false
+		})
+		const { container, findByText, unmount } = render(
+			<RouterProvider router={homeRouter} />
+		)
+		const listInfo = () =>
+			container.querySelector("list")?.getAttribute("update-list-info") ?? ""
+		const searchInput = () => {
+			const search = container.querySelector(".home-search__input")
+			if (!search) throw new Error("Search input not found")
+			return search
+		}
+		// The Lynx fireEvent helpers have no input event, and its wrapper
+		// rejects real input elements, so dispatch the bindinput event the
+		// native input's main-thread handler listens for directly.
+		const typeSearch = (value: string) => {
+			const search = searchInput()
+			const event = createEvent("bindEvent:input", search)
+			Object.assign(event, {
+				detail: {
+					value,
+					selectionStart: value.length,
+					selectionEnd: value.length,
+					isComposing: false
+				}
+			})
+			act(() => {
+				search.dispatchEvent(event)
+			})
+		}
+
+		await waitFor(() => expect(listInfo()).toContain("doc-1"))
+		expect(listInfo()).toContain("doc-2")
+		// The placeholder label shows while the field is empty.
+		expect(await findByText("Search documents")).toBeInTheDocument()
+
+		// A query with no matches swaps the list for the no-results state.
+		typeSearch("zzz")
+		expect(container.querySelector(".home-search__placeholder")).toBeNull()
+		expect(await findByText('No results for "zzz"')).toBeInTheDocument()
+		expect(container.querySelector(".home-empty")).not.toBeNull()
+
+		// Clearing the query brings the documents back.
+		typeSearch("")
+		await waitFor(() => expect(listInfo()).toContain("doc-2"))
+
+		// The menu button opens the sidebar; a backdrop tap closes it again.
+		const menu = container.querySelector('[accessibility-label="Open menu"]')
+		if (!menu) throw new Error("Open menu button not found")
+		fireEvent.tap(menu)
+		await waitFor(() =>
+			expect(container.querySelector(".drawer__surface")).not.toBeNull()
+		)
+		const backdrop = container.querySelector(".drawer-backdrop")
+		if (!backdrop) throw new Error("Sidebar backdrop not found")
+		fireEvent.tap(backdrop)
+		await waitFor(() =>
+			expect(container.querySelector(".drawer__surface")).toBeNull()
+		)
+		unmount()
+	} finally {
+		native.list = reply([])
+	}
+})
+
+test("long press selects documents to share or delete together", async () => {
+	const native = (
+		globalThis as unknown as {
+			NativeModules: {
+				NyxDocs: Record<string, unknown>
+				NyxExport?: Record<string, unknown>
+			}
+		}
+	).NativeModules
+	const summary = (id: string): DocSummary => ({
+		id,
+		name: id,
+		updatedAt: 0,
+		pageCount: 1,
+		thumbnail: `/thumb/${id}.jpg`,
+		firstPage: null
+	})
+	native.NyxDocs.list = reply([summary("doc-1"), summary("doc-2")])
+	const previousExport = native.NyxExport
+	native.NyxExport = {
+		shareDocs: (ids: string, done: (reply: string) => void) => {
+			shareCalls.push(JSON.parse(ids) as string[])
+			done(JSON.stringify({ data: null }))
+		}
+	}
+	shareCalls.length = 0
+	removeCalls.length = 0
+
+	try {
+		const homeRouter = createRouter({
+			routeTree,
+			history: createMemoryHistory({ initialEntries: ["/"] }),
+			isServer: false
+		})
+		const { container, findByText, queryByText, unmount } = render(
+			<RouterProvider router={homeRouter} />
+		)
+		const find = (selector: string) => {
+			const element = container.querySelector(selector)
+			if (!element) throw new Error(`${selector} not found`)
+			return element
+		}
+		await waitFor(() =>
+			expect(find("list").getAttribute("update-list-info")).toContain("doc-2")
+		)
+		// The list only builds the items the engine asks it for.
+		act(() => {
+			elementTree.enterListItemAtIndex(find("list") as never, 1)
+			elementTree.enterListItemAtIndex(find("list") as never, 2)
+		})
+		const rows = () => container.querySelectorAll(".row-wrap")
+		const row = (index: number) => {
+			const element = rows()[index]
+			if (!element) throw new Error(`Row ${index} not found`)
+			return element
+		}
+
+		fireEvent.longpress(row(0))
+		expect(await findByText("1 selected")).toBeInTheDocument()
+		expect(container.querySelector('[accessibility-label="Scan"]')).toBeNull()
+
+		// While selecting, a tap adds to the selection instead of opening.
+		fireEvent.tap(row(1))
+		expect(await findByText("2 selected")).toBeInTheDocument()
+		fireEvent.tap(find('[accessibility-label="Share selected as PDF"]'))
+		await waitFor(() => expect(queryByText("2 selected")).toBeNull())
+		expect(shareCalls).toEqual([["doc-1", "doc-2"]])
+
+		fireEvent.longpress(row(0))
+		fireEvent.tap(find('[accessibility-label="Select all"]'))
+		expect(await findByText("2 selected")).toBeInTheDocument()
+		fireEvent.tap(find('[accessibility-label="Delete selected"]'))
+		expect(await findByText("Delete 2 documents?")).toBeInTheDocument()
+		fireEvent.tap(find('[accessibility-label="Delete"]'))
+		expect(await findByText("No scans yet")).toBeInTheDocument()
+		expect(removeCalls).toEqual(["doc-1", "doc-2"])
+		unmount()
+	} finally {
+		native.NyxDocs.list = reply([])
+		native.NyxExport = previousExport
+	}
+})
+
+test("filterFiles matches document names case-insensitively", () => {
+	const summary = (id: string, name: string): DocSummary => ({
+		id,
+		name,
+		updatedAt: 0,
+		pageCount: 1,
+		thumbnail: "",
+		firstPage: null
+	})
+	const files = [summary("a", "Alpha scan"), summary("b", "Beta scan")]
+	const ids = (list: DocSummary[]) => list.map((file) => file.id)
+
+	expect(ids(filterFiles(files, ""))).toEqual(["a", "b"])
+	expect(ids(filterFiles(files, "  ALP "))).toEqual(["a"])
+	expect(ids(filterFiles(files, "scan"))).toEqual(["a", "b"])
+	expect(filterFiles(files, "zzz")).toEqual([])
+	// Callers get their own array, never the list they passed in.
+	expect(filterFiles(files, "")).not.toBe(files)
+})
+
 test("export page exports and edits from its action bar", async () => {
 	exportCalls.length = 0
 	heldRenders = null
@@ -426,10 +628,10 @@ test("deleting the last page deletes the saved document", async () => {
 
 test("a new scan is named with a 12-hour time", () => {
 	expect(defaultName(new Date(2026, 11, 13, 0, 15))).toBe(
-		"Scan 2026-12-13 12:15AM"
+		"Scan 2026-12-13 12:15 AM"
 	)
 	expect(defaultName(new Date(2026, 11, 13, 13, 5))).toBe(
-		"Scan 2026-12-13 01:05PM"
+		"Scan 2026-12-13 01:05 PM"
 	)
 })
 

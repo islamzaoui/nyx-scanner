@@ -32,7 +32,7 @@ release APK (arm64 only, signed with the debug key).
 ## Layout
 
 ```
-src/screens/                 home, capture, transform, filter, crop, export
+src/routes/                  one file per screen: home (index), capture, transform, filter, crop, export, reorder
 src/lib/native/              typed bridge to the Kotlin modules
 src/lib/store/               the pages being edited
 android/.../scanner/ui/      <nyx-camera>, <nyx-crop>, <nyx-warp>

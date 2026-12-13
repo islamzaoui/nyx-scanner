@@ -27,6 +27,7 @@ interface NyxNativeModules {
 		): void
 		toPdf(name: string, pages: string, callback: (reply: string) => void): void
 		share(name: string, pages: string, callback: (reply: string) => void): void
+		shareDocs(ids: string, callback: (reply: string) => void): void
 	}
 }
 
