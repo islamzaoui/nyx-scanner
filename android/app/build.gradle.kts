@@ -11,7 +11,9 @@ val appVersionCode = appVersion.substringBefore('-').split('.').map(String::toIn
     .let { (major, minor, patch) -> (major * 1_000_000 + minor * 1_000 + patch).coerceAtLeast(1) }
 
 // Release builds are signed with the key these point at; without them they fall back to the debug key.
-val releaseKeystore = System.getenv("NYX_KEYSTORE_FILE")
+// A relative NYX_KEYSTORE_FILE (as in .env) is resolved from the repo root.
+val releaseKeystore = System.getenv("NYX_KEYSTORE_FILE")?.takeIf(String::isNotBlank)
+    ?.let { rootProject.projectDir.parentFile.resolve(it) }
 
 val lynxVersion = "4.2.0"
 val cameraVersion = "1.4.2"

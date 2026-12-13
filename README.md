@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="Nyx Scanner" width="112" height="112" />
+<img src="assets/logo.svg" alt="NyxScanner" width="112" height="112" />
 
-# Nyx Scanner
+# NyxScanner
 
 **A fast, private document scanner for Android.**<br />
 No account, no subscription, no network: your scans never leave your phone.
@@ -30,7 +30,7 @@ No account, no subscription, no network: your scans never leave your phone.
 
 Download the latest `nyx-scanner-v<version>.apk` from
 [GitHub Releases](https://github.com/islamzaoui/nyx-scanner/releases/latest) and open it on your phone.
-Nyx Scanner needs Android 7.0 (API 24) or later on an arm64 device.
+NyxScanner needs Android 7.0 (API 24) or later on an arm64 device.
 
 ## Built with
 
@@ -77,6 +77,7 @@ bun run build --release  # the release APK (arm64 only)
 
 The release APK is signed with the key that `NYX_KEYSTORE_FILE`, `NYX_KEYSTORE_PASSWORD`,
 `NYX_KEY_ALIAS` and `NYX_KEY_PASSWORD` point at, or with the debug key when they are not set.
+Bun loads them from `.env` (see `.env.example`); keep the keystore in the git-ignored `.keystore/`.
 
 ### Check
 
@@ -124,4 +125,4 @@ base64-encoded), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_K
 
 ## License
 
-Nyx Scanner is free software, licensed under the [GNU General Public License v3.0 only](LICENSE).
+NyxScanner is free software, licensed under the [GNU General Public License v3.0 only](LICENSE).
