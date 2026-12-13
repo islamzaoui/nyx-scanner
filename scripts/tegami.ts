@@ -1,14 +1,17 @@
 import { type TegamiContext, tegami } from "tegami"
 import { runCli } from "tegami/cli"
 import { github } from "tegami/plugins/github"
-import { changelogGenerator, releaseNotes } from "./changelog.ts"
+import { changelogGenerator, releaseNotes, releasePrBody } from "./changelog.ts"
 import { AndroidApp, android, releaseTag } from "./release.ts"
 
 const repo = "islamzaoui/nyx-scanner"
 
+const findApp = (context: TegamiContext) =>
+	context.graph.getPackages().find((pkg) => pkg instanceof AndroidApp)
+
 /** `chore: release v1.2.3`, read from the app's already-bumped version. */
 function releaseTitle(this: TegamiContext) {
-	const app = this.graph.getPackages().find((pkg) => pkg instanceof AndroidApp)
+	const app = findApp(this)
 	return app ? `chore: release ${releaseTag(app.version)}` : undefined
 }
 
@@ -22,8 +25,12 @@ const paper = tegami({
 			},
 			versionPr: {
 				base: "main",
-				create() {
-					return { title: releaseTitle.call(this) }
+				create({ draft }) {
+					const title = releaseTitle.call(this)
+					const app = findApp(this)
+					const entries = app && draft.getPackageDraft(app.id)?.changelogs
+					if (!entries) return { title }
+					return { title, body: releasePrBody(this, app, entries, repo) }
 				},
 				commit({ type }) {
 					if (type === "version-packages")

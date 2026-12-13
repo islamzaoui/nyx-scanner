@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process"
 import { join, relative } from "node:path"
 import type {
 	ChangelogEntry,
@@ -18,6 +17,8 @@ import { releaseTag } from "./release.ts"
  * ### Minor Changes
  *
  * - feat: something was added ([#12](https://github.com/owner/repo/pull/12))
+ *
+ * - feat: something else was added ([#14](https://github.com/owner/repo/pull/14))
  *
  * ### Patch Changes
  *
@@ -39,24 +40,47 @@ function groupOf(depth: number) {
 	return Math.min(Math.max(depth, 1), 3)
 }
 
+/** Trimmed stdout of a command, or nothing if it fails or is not installed. */
+function read(cwd: string, command: string, ...args: string[]) {
+	const path = Bun.which(command)
+	if (!path) return
+	const { success, stdout } = Bun.spawnSync([path, ...args], {
+		cwd,
+		stderr: "ignore"
+	})
+	if (success) return stdout.toString().trim()
+}
+
 function resolveLink(
 	ctx: TegamiContext,
 	entry: ChangelogEntry,
 	repo: string
 ): string {
 	const file = relative(ctx.cwd, join(ctx.changelogDir, entry.filename))
-	const result = spawnSync(
+	const log = read(
+		ctx.cwd,
 		"git",
-		["log", "--diff-filter=A", "-1", "--format=%H%x00%s", "--", file],
-		{ cwd: ctx.cwd, encoding: "utf8" }
+		"log",
+		"--diff-filter=A",
+		"-1",
+		"--format=%H%x00%s",
+		"--",
+		file
 	)
-	if (result.status !== 0) return ""
-
-	const [hash, subject = ""] = result.stdout.trim().split("\0")
+	const [hash, subject = ""] = log?.split("\0") ?? []
 	if (!hash) return ""
 
-	// Squash-merged commits end with `(#123)`
-	const pr = subject.match(/\(#(\d+)\)\s*$/)?.[1]
+	// GitHub knows the pull request however it was merged. Without `gh` or a token, fall
+	// back to the `(#123)` that ends a squash-merged subject.
+	const pr =
+		read(
+			ctx.cwd,
+			"gh",
+			"api",
+			`repos/${repo}/commits/${hash}/pulls`,
+			"--jq",
+			".[0].number"
+		) || subject.match(/\(#(\d+)\)\s*$/)?.[1]
 	if (pr) return ` ([#${pr}](https://github.com/${repo}/pull/${pr}))`
 	return ` ([${hash.slice(0, 7)}](https://github.com/${repo}/commit/${hash}))`
 }
@@ -94,9 +118,7 @@ function renderChanges(
 			...entries.filter((item) => item.breaking),
 			...entries.filter((item) => !item.breaking)
 		].map((item) => item.text)
-		// Separate bullets with a blank line when any of them has a body
-		const separator = items.some((item) => item.includes("\n")) ? "\n\n" : "\n"
-		lines.push(`### ${label}`, "", items.join(separator), "")
+		lines.push(`### ${label}`, "", items.join("\n\n"), "")
 	}
 	return lines.join("\n").trim()
 }
@@ -125,4 +147,19 @@ export function releaseNotes(repo: string) {
 		if (changelogs.length === 0) return { title }
 		return { title, notes: renderChanges(this, changelogs, repo) }
 	}
+}
+
+/** Description of the release pull request, laid out like `changesets/action`'s. */
+export function releasePrBody(
+	ctx: TegamiContext,
+	pkg: WorkspacePackage,
+	entries: ChangelogEntry[],
+	repo: string
+): string {
+	return [
+		"When you're ready to release, merge this pull request and the APK is built and published. Changes merged into `main` in the meantime are added to it.",
+		"# Releases",
+		`## ${formatVersion(pkg)}`,
+		renderChanges(ctx, entries, repo)
+	].join("\n\n")
 }
