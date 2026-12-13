@@ -1,3 +1,5 @@
+import { colors } from "@/lib/theme"
+
 const PATHS = {
 	add: '<path d="M12 5v14M5 12h14"/>',
 	back: '<path d="M20 12H4M11 5l-7 7 7 7"/>',
@@ -17,11 +19,13 @@ const PATHS = {
 	gallery:
 		'<path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="9" r="1.5"/>',
 	left: '<path d="M15 5l-7 7 7 7"/>',
+	menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
 	pdf: '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
 	reorder:
 		'<path d="M8 4v16M4.5 7.5L8 4l3.5 3.5M16 20V4M12.5 16.5L16 20l3.5-3.5"/>',
 	right: '<path d="M9 5l7 7-7 7"/>',
 	rotate: '<path d="M4 4v6h6M4.5 10a8 8 0 1 1-.5 5"/>',
+	search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
 	share:
 		'<path d="M8.5 10.5l7-4M8.5 13.5l7 4"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/>',
 	torch: '<path d="M8 3h8l1 5H7zM9.5 8h5l.7 13H8.8z"/>',
@@ -36,7 +40,7 @@ interface IconProps {
 	color?: string
 }
 
-export function Icon({ name, size = 24, color = "#e2e4e3" }: IconProps) {
+export function Icon({ name, size = 24, color = colors.onSurface }: IconProps) {
 	const content = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`
 	return (
 		<svg
