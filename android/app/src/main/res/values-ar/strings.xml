@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Messages native hands to the page, which shows them verbatim. -->
+    <string name="camera_permission_denied">تم رفض إذن الكاميرا</string>
+    <string name="camera_unavailable">الكاميرا غير متاحة</string>
+    <string name="camera_not_ready">الكاميرا ليست جاهزة</string>
+    <string name="capture_failed">فشل الالتقاط</string>
+    <string name="storage_permission_denied">تم رفض إذن التخزين</string>
+    <string name="cannot_create_file">تعذّر إنشاء %1$s</string>
+    <string name="cannot_open_file">تعذّر فتح %1$s</string>
+    <!-- File name used when a document name sanitizes to nothing. -->
+    <string name="scan_fallback">مسح</string>
+</resources>

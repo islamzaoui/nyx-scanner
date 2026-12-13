@@ -2,6 +2,7 @@ import { useEffect, useState } from "@lynx-js/react"
 
 import { Tool } from "@/lib/components/tool"
 import { Spinner } from "@/lib/components/ui/spinner"
+import { useT } from "@/lib/i18n"
 import { images, type Page, ZOOM_SIDE } from "@/lib/native"
 
 /**
@@ -15,6 +16,7 @@ export function ZoomViewer({
 	page: Page
 	onClose: () => void
 }) {
+	const t = useT()
 	const [path, setPath] = useState("")
 
 	useEffect(() => {
@@ -37,7 +39,7 @@ export function ZoomViewer({
 				</view>
 			)}
 			<view className="viewer__close">
-				<Tool icon="close" name="Close zoom" onClick={onClose} />
+				<Tool icon="close" name={t("export.closeZoom")} onClick={onClose} />
 			</view>
 		</view>
 	)

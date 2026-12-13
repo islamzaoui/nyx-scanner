@@ -1,5 +1,7 @@
 import type { BaseEvent, StandardProps } from "@lynx-js/types"
 
+import type translation from "./locales/en.json"
+
 /** Modules implemented in `android/app/src/main/java/dev/islamzaoui/nyxscanner/modules`. */
 interface NyxNativeModules {
 	NyxDocs: {
@@ -27,11 +29,16 @@ interface NyxNativeModules {
 		): void
 		toPdf(name: string, pages: string, callback: (reply: string) => void): void
 		share(name: string, pages: string, callback: (reply: string) => void): void
-		shareDocs(ids: string, callback: (reply: string) => void): void
+		shareDocs(
+			ids: string,
+			title: string,
+			callback: (reply: string) => void
+		): void
 	}
 	NyxSystem: {
 		openUrl(url: string): void
 		setTheme(theme: "dark" | "light"): void
+		setLanguage(setting: string): void
 	}
 }
 
@@ -43,6 +50,10 @@ declare module "@lynx-js/types" {
 	interface GlobalProps {
 		/** The saved theme, set by `MainActivity` before the first render. */
 		theme?: "dark" | "light"
+		/** The device locale as a BCP 47 tag, such as `fr-FR`. */
+		locale?: string
+		/** The saved language choice: a language code, or "system". */
+		language?: string
 	}
 
 	interface IntrinsicElements {
@@ -58,5 +69,14 @@ declare module "@lynx-js/types" {
 			quad: string
 			bindfinish?: () => void
 		}
+	}
+}
+
+// Typed translation keys: English is the source locale.
+declare module "i18next" {
+	interface CustomTypeOptions {
+		keySeparator: false
+		nsSeparator: false
+		resources: { translation: typeof translation }
 	}
 }

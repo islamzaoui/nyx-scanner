@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Messages native hands to the page, which shows them verbatim. -->
+    <string name="camera_permission_denied">Autorisation de l’appareil photo refusée</string>
+    <string name="camera_unavailable">Appareil photo indisponible</string>
+    <string name="camera_not_ready">L’appareil photo n’est pas prêt</string>
+    <string name="capture_failed">Échec de la prise de vue</string>
+    <string name="storage_permission_denied">Autorisation de stockage refusée</string>
+    <string name="cannot_create_file">Impossible de créer %1$s</string>
+    <string name="cannot_open_file">Impossible d’ouvrir %1$s</string>
+    <!-- File name used when a document name sanitizes to nothing. -->
+    <string name="scan_fallback">Scan</string>
+</resources>

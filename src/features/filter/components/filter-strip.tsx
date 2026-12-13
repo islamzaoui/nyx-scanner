@@ -2,12 +2,14 @@ import { Button as Pressable, ScrollView } from "@lynx-js/lynx-ui"
 import { clsx } from "clsx"
 
 import { Text } from "@/lib/components/ui/text"
+import { useT } from "@/lib/i18n"
 import { useScanSession } from "@/lib/store/scan-session"
 import { FILTERS } from "../constants"
 import { useFilterStore } from "../store"
 
 /** The filter choices for the shown page, each drawn as a sample sheet. */
 export function FilterStrip() {
+	const t = useT()
 	const current = useScanSession((state) => state.pages[state.index]?.filter)
 	const setFilter = useFilterStore((state) => state.setFilter)
 
@@ -33,7 +35,7 @@ export function FilterStrip() {
 							</view>
 						</view>
 						<Text className={clsx("filter__label", on && "filter__label--on")}>
-							{filter.label}
+							{filter.label(t)}
 						</Text>
 					</Pressable>
 				)

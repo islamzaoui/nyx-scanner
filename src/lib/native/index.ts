@@ -120,11 +120,11 @@ export function exportPages(kind: ExportKind, name: string, pages: Page[]) {
 	)
 }
 
-/** Opens the share sheet with one PDF per document. */
-export function shareDocs(ids: string[]) {
+/** Opens the share sheet with one PDF per document, titled as the page words it. */
+export function shareDocs(ids: string[], title: string) {
 	"background only"
 	return call<null>((done) =>
-		NativeModules.NyxExport.shareDocs(JSON.stringify(ids), done)
+		NativeModules.NyxExport.shareDocs(JSON.stringify(ids), title, done)
 	)
 }
 
@@ -138,6 +138,12 @@ export function openUrl(url: string) {
 export function setNativeTheme(theme: "dark" | "light") {
 	"background only"
 	NativeModules.NyxSystem.setTheme(theme)
+}
+
+/** Saves the language choice ("system" or a language code) for the next launch. */
+export function setNativeLanguage(setting: string) {
+	"background only"
+	NativeModules.NyxSystem.setLanguage(setting)
 }
 
 /** Calls a method on a native element found by its `id`. */

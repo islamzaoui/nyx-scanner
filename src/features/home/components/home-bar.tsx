@@ -3,10 +3,12 @@ import { Logo } from "@/lib/components/logo"
 import { Tool } from "@/lib/components/tool"
 import { Bar } from "@/lib/components/ui/screen"
 import { Text } from "@/lib/components/ui/text"
+import { useT } from "@/lib/i18n"
 import { useColors } from "@/lib/theme"
 import { useHomeStore } from "../store"
 
 export function HomeBar() {
+	const t = useT()
 	const colors = useColors()
 	const empty = useHomeStore((state) => !state.query)
 	const setQuery = useHomeStore((state) => state.setQuery)
@@ -25,7 +27,7 @@ export function HomeBar() {
 				    are unimplemented in the test simulator. */}
 				<input
 					className="home-search__input"
-					accessibility-label="Search documents"
+					accessibility-label={t("home.search")}
 					confirm-type="search"
 					bindinput={(event) => setQuery(event.detail.value)}
 				/>
@@ -35,12 +37,12 @@ export function HomeBar() {
 						user-interaction-enabled={false}
 					>
 						<Text className="home-search__placeholder-text">
-							Search documents
+							{t("home.search")}
 						</Text>
 					</view>
 				) : null}
 			</view>
-			<Tool icon="menu" name="Open menu" onClick={openSidebar} />
+			<Tool icon="menu" name={t("home.openMenu")} onClick={openSidebar} />
 		</Bar>
 	)
 }

@@ -39,8 +39,14 @@ export default defineConfig({
 		}
 	},
 	plugins: [
-		// lynx-ui's SwipeAction (delete on the home list) needs the gesture system.
-		pluginReactLynx({ enableNewGesture: true }),
+		pluginReactLynx({
+			// lynx-ui's SwipeAction (delete on the home list) needs the gesture system.
+			enableNewGesture: true,
+			// Arabic sets `direction: rtl` on the root; only `direction` inherits,
+			// so logical properties (margin-inline-start, ...) flip on every screen.
+			enableCSSInheritance: true,
+			customCSSInheritanceList: ["direction"]
+		}),
 		pluginBabel({
 			include: /\.(?:jsx|tsx)$/,
 			babelLoaderOptions(_options, { addPlugins }) {
@@ -48,6 +54,10 @@ export default defineConfig({
 				addPlugins([["babel-plugin-react-compiler", { target: "17" }]])
 			}
 		}),
-		pluginTypeCheck()
+		// The root tsconfig only holds references: check the app's own, which also
+		// fails the build on a missing translation.
+		pluginTypeCheck({
+			tsCheckerOptions: { typescript: { configFile: "./tsconfig.app.json" } }
+		})
 	]
 })

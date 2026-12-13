@@ -52,8 +52,15 @@ class MainActivity : AppCompatActivity() {
             lynxView.sendGlobalEvent("nyxBack", JavaOnlyArray())
         }
 
-        // Read on the first frame, so a light theme does not flash dark at launch.
-        lynxView.setGlobalProps(mapOf<String, Any>("theme" to theme))
+        // Read on the first frame, so a light theme does not flash dark at launch
+        // and the first screen is already in the user's language and direction.
+        lynxView.setGlobalProps(
+            mapOf<String, Any>(
+                "theme" to theme,
+                "language" to Language.load(this),
+                "locale" to Language.device(resources.configuration),
+            ),
+        )
         lynxView.renderTemplateUrl(BuildConfig.BUNDLE_URL, "")
     }
 

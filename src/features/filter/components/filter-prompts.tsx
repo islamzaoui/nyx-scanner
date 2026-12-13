@@ -1,10 +1,12 @@
 import { Confirm } from "@/lib/components/confirm"
 import { Input } from "@/lib/components/ui/input"
+import { useT } from "@/lib/i18n"
 import { useScanSession } from "@/lib/store/scan-session"
 import { useFilterStore } from "../store"
 
 /** The delete, discard and rename sheets; at most one is open. */
 export function FilterPrompts() {
+	const t = useT()
 	const prompt = useFilterStore((state) => state.prompt)
 	const lastPage = useScanSession((state) => state.pages.length <= 1)
 	const name = useScanSession((state) => state.name)
@@ -19,25 +21,27 @@ export function FilterPrompts() {
 			<Confirm
 				show={prompt === "delete"}
 				title={
-					lastPage ? "Delete the last page and this scan?" : "Delete this page?"
+					lastPage
+						? t("filter.confirmDeleteLast")
+						: t("filter.confirmDeletePage")
 				}
-				action="Delete"
+				action={t("common.delete")}
 				destructive
 				onCancel={cancelPrompt}
 				onConfirm={deletePage}
 			/>
 			<Confirm
 				show={prompt === "discard"}
-				title="Discard unsaved changes?"
-				action="Discard"
+				title={t("filter.confirmDiscard")}
+				action={t("filter.discard")}
 				destructive
 				onCancel={cancelPrompt}
 				onConfirm={discard}
 			/>
 			<Confirm
 				show={prompt === "rename"}
-				title="Rename"
-				action="Save"
+				title={t("filter.rename")}
+				action={t("common.save")}
 				onCancel={cancelPrompt}
 				onConfirm={rename}
 			>

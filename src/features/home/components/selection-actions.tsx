@@ -1,10 +1,12 @@
 import { Icon } from "@/lib/components/icon"
 import { Button } from "@/lib/components/ui/button"
 import { Text } from "@/lib/components/ui/text"
+import { useT } from "@/lib/i18n"
 import { useColors } from "@/lib/theme"
 import { useHomeStore, useVisibleFiles } from "../store"
 
 export function SelectionActions() {
+	const t = useT()
 	const colors = useColors()
 	const selected = useHomeStore((state) => state.selected)
 	const sharing = useHomeStore((state) => state.sharing)
@@ -26,7 +28,7 @@ export function SelectionActions() {
 				<Button
 					variant="danger"
 					className="btn--grow"
-					label="Delete selected"
+					label={t("home.deleteSelected")}
 					disabled={sharing}
 					onClick={() =>
 						askDelete(visible.filter((file) => selected.has(file.id)))
@@ -35,19 +37,19 @@ export function SelectionActions() {
 					<view className="btn__icon">
 						<Icon name="trash" size={20} color={colors.onDanger} />
 					</view>
-					<Text>Delete</Text>
+					<Text>{t("common.delete")}</Text>
 				</Button>
 				<view className="actions__gap" />
 				<Button
 					className="btn--grow"
-					label="Share selected as PDF"
+					label={t("home.shareSelected")}
 					disabled={sharing}
 					onClick={share}
 				>
 					<view className="btn__icon">
 						<Icon name="share" size={20} color={colors.onPrimary} />
 					</view>
-					<Text>{sharing ? "Preparing…" : "Share PDF"}</Text>
+					<Text>{sharing ? t("home.preparing") : t("home.sharePdf")}</Text>
 				</Button>
 			</view>
 		</view>

@@ -1,8 +1,10 @@
 import { Tool } from "@/lib/components/tool"
+import { useT } from "@/lib/i18n"
 import { useScanSession } from "@/lib/store/scan-session"
 import { useFilterStore } from "../store"
 
 export function FilterToolbar() {
+	const t = useT()
 	const index = useScanSession((state) => state.index)
 	const single = useScanSession((state) => state.pages.length < 2)
 	const capture = useFilterStore((state) => state.capture)
@@ -14,21 +16,29 @@ export function FilterToolbar() {
 	return (
 		<view className="toolbar">
 			<view className="toolbar__item">
-				<Tool icon="add" label="Add" onClick={() => capture(null)} />
+				<Tool
+					icon="add"
+					label={t("filter.add")}
+					onClick={() => capture(null)}
+				/>
 			</view>
 			<view className="toolbar__item">
-				<Tool icon="camera" label="Retake" onClick={() => capture(index)} />
+				<Tool
+					icon="camera"
+					label={t("filter.retake")}
+					onClick={() => capture(index)}
+				/>
 			</view>
 			<view className="toolbar__item">
-				<Tool icon="rotate" label="Rotate" onClick={rotate} />
+				<Tool icon="rotate" label={t("filter.rotate")} onClick={rotate} />
 			</view>
 			<view className="toolbar__item">
-				<Tool icon="crop" label="Crop" onClick={crop} />
+				<Tool icon="crop" label={t("filter.crop")} onClick={crop} />
 			</view>
 			<view className="toolbar__item">
 				<Tool
 					icon="reorder"
-					label="Reorder"
+					label={t("filter.reorder")}
 					disabled={single}
 					onClick={reorder}
 				/>
@@ -36,8 +46,8 @@ export function FilterToolbar() {
 			<view className="toolbar__item">
 				<Tool
 					icon="trash"
-					label="Delete"
-					name="Delete page"
+					label={t("common.delete")}
+					name={t("filter.deletePage")}
 					onClick={askDelete}
 				/>
 			</view>

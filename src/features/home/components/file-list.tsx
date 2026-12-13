@@ -3,12 +3,14 @@ import { useRef } from "@lynx-js/react"
 
 import { Icon } from "@/lib/components/icon"
 import { Skeleton } from "@/lib/components/ui/skeleton"
+import { useT } from "@/lib/i18n"
 import { useColors } from "@/lib/theme"
 import { useHomeStore, useSelecting, useVisibleFiles } from "../store"
 import { EmptyState } from "./empty-state"
 import { FileRow } from "./file-row"
 
 export function FileList() {
+	const t = useT()
 	const colors = useColors()
 	const loaded = useHomeStore((state) => state.files !== null)
 	const query = useHomeStore((state) => state.query.trim())
@@ -46,14 +48,14 @@ export function FileList() {
 		return query ? (
 			<EmptyState
 				icon="search"
-				title={`No results for "${query}"`}
-				hint="Try a different search"
+				title={t("home.noResults", { query })}
+				hint={t("home.noResultsHint")}
 			/>
 		) : (
 			<EmptyState
 				icon="pdf"
-				title="No scans yet"
-				hint="Tap Scan to add your first document"
+				title={t("home.empty")}
+				hint={t("home.emptyHint")}
 			/>
 		)
 	}
@@ -72,7 +74,7 @@ export function FileList() {
 				<view className="list-space" />
 			</list-item>
 			{visible.map((file) => (
-				<list-item key={file.id} item-key={file.id}>
+				<list-item key={file.id} item-key={file.id} className="file-item">
 					<SwipeAction
 						ref={(row: SwipeActionRef | null) => {
 							if (row) swipeRows.current.set(file.id, row)

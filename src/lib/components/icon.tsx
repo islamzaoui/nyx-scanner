@@ -1,3 +1,4 @@
+import { useLocale } from "@/lib/i18n"
 import { useColors } from "@/lib/theme"
 
 const PATHS = {
@@ -41,6 +42,9 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS
 
+/** Icons that point the way the UI reads, so right-to-left layouts flip them. */
+const DIRECTIONAL: ReadonlySet<IconName> = new Set(["back"])
+
 interface IconProps {
 	name: IconName
 	size?: number
@@ -49,12 +53,20 @@ interface IconProps {
 
 export function Icon({ name, size = 24, color }: IconProps) {
 	const fallback = useColors().onSurface
+	const rtl = useLocale((state) => state.dir === "rtl")
 	const stroke = color ?? fallback
 	const content = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`
 	return (
 		<svg
 			content={content}
-			style={{ width: `${size}px`, height: `${size}px` }}
+			style={{
+				width: `${size}px`,
+				height: `${size}px`,
+				// Set both ways, so switching back to left-to-right unflips it.
+				...(DIRECTIONAL.has(name)
+					? { transform: rtl ? "scaleX(-1)" : "none" }
+					: {})
+			}}
 		/>
 	)
 }

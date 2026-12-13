@@ -1,3 +1,6 @@
+import type { TFunction } from "i18next"
+
+import { formatDate, type Language } from "@/lib/i18n"
 import type { DocSummary } from "@/lib/native"
 
 /** Documents matching the search query by name; an empty query keeps them all. */
@@ -22,8 +25,14 @@ export function restoreFile(
 	return next
 }
 
-/** "12/13/2026 · 3 pages" */
-export function describeFile(file: DocSummary) {
-	const date = new Date(file.updatedAt).toLocaleDateString()
-	return `${date} · ${file.pageCount} ${file.pageCount === 1 ? "page" : "pages"}`
+/** "12/13/2026 · 3 pages", in `language`, which `t` is bound to. */
+export function describeFile(
+	file: DocSummary,
+	t: TFunction,
+	language: Language
+) {
+	return t("home.fileMeta", {
+		date: formatDate(new Date(file.updatedAt), language),
+		pages: t("common.pages", { count: file.pageCount })
+	})
 }
