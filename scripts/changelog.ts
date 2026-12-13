@@ -121,7 +121,7 @@ export function releaseNotes(repo: string) {
 		{ pkg, plan }: { pkg: WorkspacePackage; plan: PublishPlan }
 	) {
 		const changelogs = plan.packages.get(pkg.id)?.changelogs ?? []
-		const title = `Nyx Scanner ${formatVersion(pkg)}`
+		const title = `NyxScanner ${formatVersion(pkg)}`
 		if (changelogs.length === 0) return { title }
 		return { title, notes: renderChanges(this, changelogs, repo) }
 	}

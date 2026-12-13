@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="56 58 400 400" width="400" height="400">
-  <title>Nyx Scanner</title>
+  <title>NyxScanner</title>
   <defs><linearGradient id="nyx-front" x1="160" y1="104" x2="372" y2="268" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A9A6FF"/><stop offset="0.45" stop-color="#7477F5"/><stop offset="1" stop-color="#7477F5"/></linearGradient></defs>
   <path d="M190 104H342Q372 104 372 134V362Q372 392 342 392H190Q160 392 160 362V134Q160 104 190 104Z" fill="#33368F" transform="rotate(-16 266 288) translate(-14 10)"/>
   <path d="M190 104H342Q372 104 372 134V362Q372 392 342 392H190Q160 392 160 362V134Q160 104 190 104Z" fill="#4A4EB8" transform="rotate(-8 266 288) translate(-6 4)"/>
