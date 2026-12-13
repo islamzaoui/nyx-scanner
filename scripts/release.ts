@@ -1,6 +1,5 @@
 // Tegami plugin that releases the app: it versions it from `package.json`, builds the
 // release APK and attaches it to the GitHub release of its `v<version>` tag.
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { $ } from "bun"
 import {
@@ -38,13 +37,12 @@ class BuildApkTask extends PackagePublishTask<AndroidApp> {
 	description = "Build the release APK."
 
 	async publish() {
-		if (process.env.CI && !process.env.NYX_KEYSTORE_FILE)
+		if (Bun.env.CI && !Bun.env.NYX_KEYSTORE_FILE)
 			throw new Error(
 				"NYX_KEYSTORE_FILE is not set: refusing to release an APK signed with the debug key."
 			)
 		await $`bun run build --release`.cwd(root)
-		await mkdir(join(root, "dist"), { recursive: true })
-		await copyFile(apkPath("release"), releaseApk(this.pkg))
+		await Bun.write(releaseApk(this.pkg), Bun.file(apkPath("release")))
 		return { type: "published" as const }
 	}
 }
@@ -89,9 +87,7 @@ class UploadApkTask extends PublishTask {
 				.quiet()
 				.nothrow()
 		if (assets.exitCode !== 0) return "pending"
-		return assets.stdout.toString().split("\n").includes(name)
-			? "done"
-			: "pending"
+		return assets.text().split("\n").includes(name) ? "done" : "pending"
 	}
 }
 
@@ -106,7 +102,7 @@ export function android({ repo }: { repo: string }): TegamiPlugin {
 		// After the npm plugin, to take the root package over from it.
 		enforce: "post",
 		async resolve() {
-			manifestText = await readFile(manifestPath, "utf8")
+			manifestText = await Bun.file(manifestPath).text()
 			const manifest = JSON.parse(manifestText) as {
 				name: string
 				version: string
@@ -121,7 +117,7 @@ export function android({ repo }: { repo: string }): TegamiPlugin {
 			const bumped = draft.getPackageDraft(app.id)?.bumpVersion(app)
 			if (!bumped) return
 			app.version = bumped
-			await writeFile(
+			await Bun.write(
 				manifestPath,
 				manifestText.replace(/("version":\s*)"[^"]*"/, `$1"${bumped}"`)
 			)
