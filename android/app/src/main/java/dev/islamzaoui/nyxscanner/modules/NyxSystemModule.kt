@@ -8,6 +8,7 @@ import android.util.Log
 import com.lynx.jsbridge.LynxMethod
 import com.lynx.jsbridge.LynxModule
 import dev.islamzaoui.nyxscanner.Host
+import dev.islamzaoui.nyxscanner.Language
 import dev.islamzaoui.nyxscanner.Theme
 
 class NyxSystemModule(context: Context) : LynxModule(context) {
@@ -32,5 +33,11 @@ class NyxSystemModule(context: Context) : LynxModule(context) {
         Theme.save(android, theme)
         val activity = Host.activity ?: return
         activity.runOnUiThread { Theme.apply(activity, theme) }
+    }
+
+    /** Saves the language choice for the next launch; the page has already switched. */
+    @LynxMethod
+    fun setLanguage(setting: String) {
+        Language.save(android, setting)
     }
 }

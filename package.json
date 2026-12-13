@@ -20,6 +20,9 @@
 		"@lynx-js/react": "0.130.0",
 		"@tanstack/react-router": "1.171.0",
 		"clsx": "2.1.1",
+		"i18next": "27.2.12",
+		"intl-pluralrules": "2.0.1",
+		"make-plural": "8.2.0",
 		"react-compiler-runtime": "1.0.0",
 		"url-search-params-polyfill": "8.2.5",
 		"zustand": "5.1.0"

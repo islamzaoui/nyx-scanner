@@ -140,6 +140,12 @@ export function setNativeTheme(theme: "dark" | "light") {
 	NativeModules.NyxSystem.setTheme(theme)
 }
 
+/** Saves the language choice ("system" or a language code) for the next launch. */
+export function setNativeLanguage(setting: string) {
+	"background only"
+	NativeModules.NyxSystem.setLanguage(setting)
+}
+
 /** Calls a method on a native element found by its `id`. */
 export function invokeElement<T>(id: string, method: string): Promise<T> {
 	"background only"
