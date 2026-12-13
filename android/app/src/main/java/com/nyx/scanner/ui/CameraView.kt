@@ -64,6 +64,8 @@ class CameraView(context: Context) : FrameLayout(context) {
 
     @Volatile private var lastQuad: FloatArray? = null
     private var misses = 0
+    private var pending: FloatArray? = null
+    private var pendingFrames = 0
 
     init {
         addView(preview, LayoutParams(-1, -1))
@@ -172,7 +174,7 @@ class CameraView(context: Context) : FrameLayout(context) {
             val crop = it.cropRect
             val visible = frame.submat(Rect(crop.left, crop.top, crop.width(), crop.height()))
             val upright = QuadDetector.upright(visible, it.imageInfo.rotationDegrees)
-            val quad = QuadDetector.detect(upright)
+            val quad = QuadDetector.detect(upright, lastQuad)
             frame.release()
             visible.release()
             upright.release()
@@ -189,12 +191,19 @@ class CameraView(context: Context) : FrameLayout(context) {
             onDetect(false)
         } else {
             misses = 0
-            // Damp jitter, but jump straight to a clearly different shape.
-            lastQuad = if (previous != null && Quad.distance(previous, quad) < 0.08f) {
-                FloatArray(8) { previous[it] * 0.5f + quad[it] * 0.5f }
-            } else {
-                quad
+            val same = previous != null && Quad.distance(previous, quad) < JUMP
+            if (previous != null && !same) {
+                // A clearly different shape must hold for a few frames before it
+                // replaces the outline, so one stray detection cannot make it jump.
+                val waiting = pending
+                pendingFrames = if (waiting != null && Quad.distance(waiting, quad) < JUMP) pendingFrames + 1 else 1
+                pending = quad
+                if (pendingFrames < SWITCH_FRAMES) return
             }
+            pending = null
+            pendingFrames = 0
+            // Damp jitter within the same shape.
+            lastQuad = if (same) FloatArray(8) { previous!![it] * 0.5f + quad[it] * 0.5f } else quad
             if (previous == null) onDetect(true)
         }
         overlay.invalidate()
@@ -212,7 +221,7 @@ class CameraView(context: Context) : FrameLayout(context) {
                     val gray = Mat()
                     Utils.bitmapToMat(small, gray)
                     Imgproc.cvtColor(gray, gray, Imgproc.COLOR_RGBA2GRAY)
-                    val quad = QuadDetector.detect(gray) ?: live ?: Quad.FULL.copyOf()
+                    val quad = QuadDetector.detect(gray, live) ?: live ?: Quad.FULL.copyOf()
                     gray.release()
                     store.addPage(bitmap, quad)
                 })
@@ -238,6 +247,12 @@ class CameraView(context: Context) : FrameLayout(context) {
     private companion object {
         /** Outlives the view, so leaving the screen during a capture is safe. */
         val stills = Executors.newSingleThreadExecutor()
+
+        /** Corner shift, as a share of the frame, that counts as a different shape. */
+        const val JUMP = 0.08f
+
+        /** Frames a different shape must persist before the outline moves to it. */
+        const val SWITCH_FRAMES = 3
     }
 
     private inner class Overlay(context: Context) : View(context) {
