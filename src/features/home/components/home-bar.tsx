@@ -1,5 +1,4 @@
 import { Icon } from "@/lib/components/icon"
-import { Logo } from "@/lib/components/logo"
 import { Tool } from "@/lib/components/tool"
 import { Bar } from "@/lib/components/ui/screen"
 import { Text } from "@/lib/components/ui/text"
@@ -16,9 +15,7 @@ export function HomeBar() {
 
 	return (
 		<Bar className="home-bar">
-			<view className="home-logo">
-				<Logo size={40} />
-			</view>
+			<Tool icon="menu" name={t("home.openMenu")} onClick={openSidebar} />
 			<view className="home-search">
 				<view className="home-search__icon">
 					<Icon name="search" size={18} color={colors.dim} />
@@ -42,7 +39,6 @@ export function HomeBar() {
 					</view>
 				) : null}
 			</view>
-			<Tool icon="menu" name={t("home.openMenu")} onClick={openSidebar} />
 		</Bar>
 	)
 }

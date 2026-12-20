@@ -69,7 +69,7 @@ packages:
 
 Changelogs render as one bullet per change, grouped under `### Major Changes`, `### Minor Changes` and `### Patch Changes`, each linked to its PR. The renderer lives in `scripts/changelog.ts` and is used for both `CHANGELOG.md` and GitHub release notes.
 
-**Every heading is one change** and becomes one bullet. Its depth picks the group (and the bump, if frontmatter doesn't set one):
+**One pull request, one changelog file, one heading.** Each heading becomes one bullet, and the renderer appends the PR number to it, so a PR with several headings would repeat its number on several bullets. Sum up the whole PR in that single heading. Its depth picks the group (and the bump, if frontmatter doesn't set one):
 
 | Heading | Group / bump  |
 | ------- | ------------- |
@@ -77,7 +77,7 @@ Changelogs render as one bullet per change, grouped under `### Major Changes`, `
 | `##`    | Minor Changes |
 | `###`   | Patch Changes |
 
-Write the heading as `type: description`: a lowercase prefix, then a short imperative or present-tense sentence. Use one line per change. Don't add a topic heading that lists several changes as bullets.
+Write the heading as `type: description`: a lowercase prefix, then a short imperative or present-tense sentence. Keep it to one line. Don't add a topic heading that lists several changes as bullets.
 
 | Prefix      | Use for                                                       |
 | ----------- | ------------------------------------------------------------- |
@@ -88,14 +88,14 @@ Write the heading as `type: description`: a lowercase prefix, then a short imper
 | `chore:`    | internal or build changes users may notice                    |
 | `docs:`     | documentation                                                 |
 
-The app is still `0.x`, so breaking changes are minor bumps: write them as `## breaking: ...`, not `#`. Breaking entries are listed first within their group. Keep the frontmatter bump equal to the highest heading in the file.
+The app is still `0.x`, so breaking changes are minor bumps: write them as `## breaking: ...`, not `#`. Breaking entries are listed first within their group. Keep the frontmatter bump equal to the heading's level.
 
-Text under a heading is optional. It's indented under the bullet, so use it only for a short clarification.
+Don't add text under the heading: the entry is the one line.
 
 Don't add PR or commit links yourself. The renderer appends them from the commit that added the file: `(#123)` from a squash-merge subject, otherwise the short hash.
 
 ### Rules
 
 - Frontmatter `packages` lists only `"android:nyx-scanner"`
-- At least one heading in the body; each heading is a single `type: description` change
+- Exactly one heading in the body: a single-line `type: description` that covers the whole PR, with nothing under it
 - Never edit `.tegami/publish-lock.yaml`, `CHANGELOG.md` or the `version` in `package.json` directly

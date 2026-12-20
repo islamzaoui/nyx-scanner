@@ -103,7 +103,8 @@ android/.../nyxscanner/modules/  NyxDocs, NyxImage, NyxExport
 ## Contributing
 
 Bug reports and ideas are welcome in [Issues](https://github.com/islamzaoui/nyx-scanner/issues).
-For pull requests, run the checks above and add a changelog entry with `bun tegami`;
+For pull requests, run the checks above and add one changelog file with `bun tegami`,
+holding a single one-line entry that sums up the whole pull request;
 [AGENTS.md](AGENTS.md) describes the code layout and the changelog format.
 
 <details>

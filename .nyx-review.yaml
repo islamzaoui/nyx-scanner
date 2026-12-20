@@ -1,0 +1,83 @@
+# Nyx Review config: https://github.com/nyx-review/monorepo
+# Read from the PR's base branch, so changes here apply once merged into main.
+
+auto_review:
+  enabled: true
+  drafts: false
+  base_branches: [main] # the only protected branch
+
+reviews:
+  # main requires every review thread to be resolved before merging, so each
+  # inline comment blocks the merge: keep them to real issues.
+  profile: chill
+  min_severity: minor
+  verify: true
+  max_files: 100
+  max_inline_comments: 15
+  path_filters:
+    - "!bun.lock"
+    - "!CHANGELOG.md"
+    - "!.tegami/publish-lock.yaml"
+    - "!assets/**"
+    - "!android/app/kapt/**"
+    - "!**/*.tsbuildinfo"
+  instructions: >-
+    Nyx Scanner is a Lynx (ReactLynx) Android document scanner built with Rspeedy, with a Kotlin native side.
+    The priorities are scan and filter quality, then smooth 60fps UI: flag work on the main thread, needless
+    re-renders, layout-triggering animations and leaks in camera or image handling. Prefer lean code: flag
+    unneeded abstractions or dependencies. Follow the layout in AGENTS.md.
+  path_instructions:
+    - path: "src/routes/**"
+      instructions: >-
+        Routes only declare the route and compose feature components, wiring useBack and useResetOnLeave.
+        Flag any state or logic here.
+    - path: "src/features/**"
+      instructions: >-
+        Logic lives in store.ts (zustand), constants.ts and utils.ts. Stores navigate with navigate() from
+        @/lib/navigation, never useNavigate. Per-screen stores must be reset on unmount with useResetOnLeave.
+    - path: "src/locales/*.json"
+      instructions: >-
+        en.json, ar.json and fr.json must have the same keys. Arabic is right-to-left: flag text that will not
+        read naturally in RTL.
+    - path: "src/**/*.{ts,tsx,css}"
+      instructions: >-
+        Layout must work in right-to-left: use start/end, not left/right. Animate transform and opacity rather
+        than layout properties. Colours come from the midnight indigo palette tokens, not new literals.
+    - path: "android/**/*.kt"
+      instructions: >-
+        Keep image processing and file IO off the main thread, recycle bitmaps and close camera, file and PDF
+        resources. Native module replies must always resolve, including on error.
+    - path: ".tegami/*.md"
+      instructions: >-
+        One changelog file per PR: frontmatter lists only "android:nyx-scanner"; the body is exactly one
+        single-line heading "type: description" with nothing under it; ## is minor, ### is patch and the
+        frontmatter bump must match the heading level. The app is 0.x, so breaking changes use "## breaking:".
+
+description:
+  enabled: true
+
+pre_merge_checks:
+  # main only allows squash merges, so the PR title becomes the commit subject on main.
+  title:
+    mode: error
+    requirements: >-
+      Conventional Commits: a lowercase type (feat, fix, perf, refactor, style, docs, chore, build, test, ci),
+      an optional lowercase scope in parentheses, then a short imperative lowercase summary with no trailing
+      period, under 72 characters.
+  description:
+    mode: warning
+  custom:
+    - name: Changelog entry
+      mode: error
+      instructions: >-
+        Skip this check when the PR title starts with "chore: release v" (the Tegami release PR). Otherwise
+        the PR must add exactly one new .tegami/YYYY-MM-DD-{hash}.md file, unless it only touches CI, docs,
+        tests or tooling with no change users could notice.
+    - name: Release files untouched
+      mode: error
+      instructions: >-
+        Skip this check when the PR title starts with "chore: release v". Otherwise the PR must not edit
+        CHANGELOG.md, .tegami/publish-lock.yaml or the "version" field in package.json.
+
+checks:
+  fail_on: major

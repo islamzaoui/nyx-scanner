@@ -14,9 +14,15 @@ export function ModeSwitch() {
 
 	return (
 		<view className="modes">
-			{retaking
-				? null
-				: MODES.map((option) => (
+			{retaking ? null : (
+				<view className="modes__group">
+					<view
+						className={clsx(
+							"modes__thumb",
+							mode === "batch" && "modes__thumb--end"
+						)}
+					/>
+					{MODES.map((option) => (
 						<view
 							key={option.value}
 							className={clsx(
@@ -28,6 +34,8 @@ export function ModeSwitch() {
 							<Text>{option.label(t)}</Text>
 						</view>
 					))}
+				</view>
+			)}
 		</view>
 	)
 }

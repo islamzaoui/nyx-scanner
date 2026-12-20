@@ -19,10 +19,13 @@ export function FlashToggle() {
 			accessibility-label={t("capture.flash", { mode: label })}
 			bindtap={cycleFlash}
 		>
-			<view className="btn__icon">
-				<Icon name={mode.icon} size={18} color={mode.color} />
+			{/* Keyed by mode, so each change remounts it and replays the swap. */}
+			<view key={mode.value} className="chip__face swap-in">
+				<view className="btn__icon">
+					<Icon name={mode.icon} size={18} color={mode.color} />
+				</view>
+				<Text>{label}</Text>
 			</view>
-			<Text>{label}</Text>
 		</view>
 	)
 }

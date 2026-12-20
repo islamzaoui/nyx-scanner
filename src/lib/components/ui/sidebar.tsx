@@ -14,7 +14,7 @@ interface SidebarProps {
 }
 
 /**
- * Empty right-hand drawer. It stays mounted through its exit animation and
+ * Empty drawer on the start side (left, or right in right-to-left). It stays mounted through its exit animation and
  * stops taking touches as soon as it starts closing, like `Sheet`.
  */
 export function Sidebar({ open, onClose, children }: SidebarProps) {
