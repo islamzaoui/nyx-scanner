@@ -1,3 +1,9 @@
+## v1.2.0
+
+### Minor Changes
+
+- feat: move the home menu to the start side and animate the capture mode, flash and filter controls ([#5](https://github.com/islamzaoui/nyx-scanner/pull/5))
+
 ## v1.1.0
 
 ### Minor Changes

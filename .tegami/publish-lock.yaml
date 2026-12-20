@@ -1,9 +1,9 @@
 core:changelogs:
-  - content: "---\npackages:\n  android:nyx-scanner:\n    type: minor\n---\n\n## feat: add internationalization with English, Arabic and French\n"
-    filename: 2026-12-14-0c0db1.md
+  - content: "---\npackages:\n  android:nyx-scanner:\n    type: minor\n---\n\n## feat: move the home menu to the start side and animate the capture mode, flash and filter controls\n"
+    filename: 2026-12-20-fc974b40.md
     v: 0.0.0
 core:packages:
   - changelogIds:
-      - 2026-12-14-0c0db1.md
+      - 2026-12-20-fc974b40.md
     id: android:nyx-scanner
     updated: true
