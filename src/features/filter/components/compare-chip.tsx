@@ -1,3 +1,4 @@
+import { memo } from "@lynx-js/react"
 import { clsx } from "clsx"
 
 import { Icon } from "@/lib/components/icon"
@@ -6,7 +7,7 @@ import { useT } from "@/lib/i18n"
 import { overlayColors as colors } from "@/lib/theme"
 import { useFilterStore } from "../store"
 
-export function CompareChip() {
+export const CompareChip = memo(function CompareChip() {
 	const t = useT()
 	const comparing = useFilterStore((state) => state.comparing)
 	const startCompare = useFilterStore((state) => state.startCompare)
@@ -29,4 +30,4 @@ export function CompareChip() {
 			<Text>{t("filter.compare")}</Text>
 		</view>
 	)
-}
+})

@@ -5,9 +5,9 @@ import { useFilterStore } from "../store"
 
 export function FilterToolbar() {
 	const t = useT()
-	const index = useScanSession((state) => state.index)
 	const single = useScanSession((state) => state.pages.length < 2)
-	const capture = useFilterStore((state) => state.capture)
+	const addPages = useFilterStore((state) => state.addPages)
+	const retake = useFilterStore((state) => state.retake)
 	const rotate = useFilterStore((state) => state.rotate)
 	const crop = useFilterStore((state) => state.crop)
 	const reorder = useFilterStore((state) => state.reorder)
@@ -16,18 +16,10 @@ export function FilterToolbar() {
 	return (
 		<view className="toolbar">
 			<view className="toolbar__item">
-				<Tool
-					icon="add"
-					label={t("filter.add")}
-					onClick={() => capture(null)}
-				/>
+				<Tool icon="add" label={t("filter.add")} onClick={addPages} />
 			</view>
 			<view className="toolbar__item">
-				<Tool
-					icon="camera"
-					label={t("filter.retake")}
-					onClick={() => capture(index)}
-				/>
+				<Tool icon="camera" label={t("filter.retake")} onClick={retake} />
 			</view>
 			<view className="toolbar__item">
 				<Tool icon="rotate" label={t("filter.rotate")} onClick={rotate} />

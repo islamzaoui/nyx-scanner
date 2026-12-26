@@ -1,4 +1,4 @@
-import { useState } from "@lynx-js/react"
+import { memo, useState } from "@lynx-js/react"
 import { clsx } from "clsx"
 
 import { type Size, Turnable } from "@/lib/components/ui/turnable"
@@ -15,7 +15,7 @@ const FADE_OUT_MS = 160
  * While Compare is held, the flattened original (or the raw photo until that
  * render lands) covers the filtered page.
  */
-export function CompareLayer() {
+export const CompareLayer = memo(function CompareLayer() {
 	const comparing = useFilterStore((state) => state.comparing)
 	const page = useScanSession((state) => state.pages[state.index])
 	const unfiltered = useFilterStore((state) =>
@@ -49,4 +49,4 @@ export function CompareLayer() {
 			</Turnable>
 		</view>
 	)
-}
+})

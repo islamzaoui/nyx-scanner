@@ -34,8 +34,10 @@ interface FilterState {
 	askDelete: () => void
 	/** Deletes the shown page; the last page takes the document with it. */
 	deletePage: () => void
-	/** Opens the camera to add pages, or to retake the page at `replacing`. */
-	capture: (replacing: number | null) => void
+	/** Opens the camera to add pages. */
+	addPages: () => void
+	/** Opens the camera to retake the shown page. */
+	retake: () => void
 	crop: () => void
 	reorder: () => void
 	rotate: () => void
@@ -110,8 +112,12 @@ export const useFilterStore = create<FilterState>()((set, get) => {
 			}, console.error)
 		},
 
-		capture: (replacing) => {
-			session().retake(replacing)
+		addPages: () => {
+			session().retake(null)
+			navigate("/capture")
+		},
+		retake: () => {
+			session().retake(session().index)
 			navigate("/capture")
 		},
 		crop: () => navigate("/crop"),
