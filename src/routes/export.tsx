@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { ExportActions } from "@/features/export/components/export-actions"
 import { ExportStatus } from "@/features/export/components/export-status"
 import { ExportZoom } from "@/features/export/components/export-zoom"
@@ -13,14 +12,13 @@ import { useResetOnLeave } from "@/lib/hooks/use-reset-on-leave"
 import { useT } from "@/lib/i18n"
 import { useScanSession } from "@/lib/store/scan-session"
 
-export const Route = createFileRoute("/export")({
-	component: ExportScreen
-})
+// Actions never change. Read outside the component: React Compiler skips
+// components that touch a store hook without calling it.
+const { back, leave, edit, reset } = useExportStore.getState()
 
-function ExportScreen() {
+export function ExportScreen() {
 	const t = useT()
 	const name = useScanSession((state) => state.name)
-	const { back, leave, edit, reset } = useExportStore.getState()
 	useBack(back)
 	useResetOnLeave(reset)
 

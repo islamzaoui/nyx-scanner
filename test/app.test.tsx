@@ -9,13 +9,7 @@ import {
 } from "@lynx-js/react/testing-library"
 import { expect, test } from "@rstest/core"
 
-import {
-	createMemoryHistory,
-	createRouter,
-	RouterProvider
-} from "@tanstack/react-router"
-
-import { App } from "../src/app/App"
+import { App } from "../src/app"
 import { filterFiles, restoreFile } from "../src/features/home/utils"
 import { Confirm } from "../src/lib/components/confirm"
 import {
@@ -24,8 +18,8 @@ import {
 	useRenders
 } from "../src/lib/hooks/use-renders"
 import type { DocSummary, Page } from "../src/lib/native"
+import { navigate, usePath } from "../src/lib/navigation"
 import { defaultName, useScanSession } from "../src/lib/store/scan-session"
-import { routeTree } from "../src/route-tree.generated"
 
 const reply = (data: unknown) => (done: (reply: string) => void) =>
 	done(JSON.stringify({ data }))
@@ -264,18 +258,11 @@ test("home renders missing thumbnails on demand instead of blocking the list", a
 	])
 
 	try {
-		// A fresh router at "/": earlier App tests leave the shared router
-		// on /capture, and this test needs the home route. (The Lynx <list>
-		// keeps items in a native snapshot, so rows are asserted through the
-		// list's update info rather than by text.)
-		const homeRouter = createRouter({
-			routeTree,
-			history: createMemoryHistory({ initialEntries: ["/"] }),
-			isServer: false
-		})
-		const { container, unmount } = render(
-			<RouterProvider router={homeRouter} />
-		)
+		// Earlier App tests leave the app on /capture. (The Lynx <list> keeps
+		// items in a native snapshot, so rows are asserted through the list's
+		// update info rather than by text.)
+		navigate("/")
+		const { container, unmount } = render(<App />)
 
 		// Both rows reach the list, and the one missing a thumbnail asks the
 		// image worker for it right away (the other already has one on disk).
@@ -321,14 +308,8 @@ test("home search filters by name and the menu toggles the sidebar", async () =>
 	])
 
 	try {
-		const homeRouter = createRouter({
-			routeTree,
-			history: createMemoryHistory({ initialEntries: ["/"] }),
-			isServer: false
-		})
-		const { container, findByText, unmount } = render(
-			<RouterProvider router={homeRouter} />
-		)
+		navigate("/")
+		const { container, findByText, unmount } = render(<App />)
 		const find = (selector: string) => {
 			const element = container.querySelector(selector)
 			if (!element) throw new Error(`${selector} not found`)
@@ -446,14 +427,8 @@ test("long press selects documents to share or delete together", async () => {
 	removeCalls.length = 0
 
 	try {
-		const homeRouter = createRouter({
-			routeTree,
-			history: createMemoryHistory({ initialEntries: ["/"] }),
-			isServer: false
-		})
-		const { container, findByText, queryByText, unmount } = render(
-			<RouterProvider router={homeRouter} />
-		)
+		navigate("/")
+		const { container, findByText, queryByText, unmount } = render(<App />)
 		const find = (selector: string) => {
 			const element = container.querySelector(selector)
 			if (!element) throw new Error(`${selector} not found`)
@@ -546,14 +521,8 @@ test("export page exports and edits from its action bar", async () => {
 		createdAt: 0,
 		pages: [makePage("exp-a")]
 	})
-	const router = createRouter({
-		routeTree,
-		history: createMemoryHistory({ initialEntries: ["/export"] }),
-		isServer: false
-	})
-	const { container, findByText, unmount } = render(
-		<RouterProvider router={router} />
-	)
+	navigate("/export")
+	const { container, findByText, unmount } = render(<App />)
 	await findByText("Export doc")
 
 	const save = () => {
@@ -579,7 +548,7 @@ test("export page exports and edits from its action bar", async () => {
 	const edit = container.querySelector('[accessibility-label="Edit"]')
 	if (!edit) throw new Error("Edit button not found")
 	fireEvent.tap(edit)
-	await waitFor(() => expect(router.state.location.pathname).toBe("/filter"))
+	await waitFor(() => expect(usePath.getState()).toBe("/filter"))
 	unmount()
 })
 
@@ -591,21 +560,15 @@ test("export page back returns to the file list", async () => {
 		createdAt: 0,
 		pages: [makePage("exp-a")]
 	})
-	const router = createRouter({
-		routeTree,
-		history: createMemoryHistory({ initialEntries: ["/export"] }),
-		isServer: false
-	})
-	const { container, findByText, unmount } = render(
-		<RouterProvider router={router} />
-	)
+	navigate("/export")
+	const { container, findByText, unmount } = render(<App />)
 	await findByText("Export doc")
 
 	const back = container.querySelector('[accessibility-label="Back"]')
 	if (!back) throw new Error("back button not found")
 	fireEvent.tap(back)
 
-	await waitFor(() => expect(router.state.location.pathname).toBe("/"))
+	await waitFor(() => expect(usePath.getState()).toBe("/"))
 	unmount()
 })
 
@@ -640,14 +603,8 @@ test("deleting the last page deletes the saved document", async () => {
 		createdAt: 0,
 		pages: [makePage("only")]
 	})
-	const router = createRouter({
-		routeTree,
-		history: createMemoryHistory({ initialEntries: ["/filter"] }),
-		isServer: false
-	})
-	const { container, findByText, unmount } = render(
-		<RouterProvider router={router} />
-	)
+	navigate("/filter")
+	const { container, findByText, unmount } = render(<App />)
 	await findByText("Last page")
 
 	const tap = (label: string) => {
@@ -659,7 +616,7 @@ test("deleting the last page deletes the saved document", async () => {
 	await findByText("Delete the last page and this scan?")
 	tap("Delete")
 
-	await waitFor(() => expect(router.state.location.pathname).toBe("/"))
+	await waitFor(() => expect(usePath.getState()).toBe("/"))
 	expect(removeCalls).toEqual(["doc-last"])
 	unmount()
 })

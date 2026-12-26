@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { FlashToggle } from "@/features/capture/components/flash-toggle"
 import { ModeSwitch } from "@/features/capture/components/mode-switch"
 import { ShutterRow } from "@/features/capture/components/shutter-row"
@@ -10,13 +9,12 @@ import { useBack } from "@/lib/hooks/use-back"
 import { useResetOnLeave } from "@/lib/hooks/use-reset-on-leave"
 import { useT } from "@/lib/i18n"
 
-export const Route = createFileRoute("/capture")({
-	component: CaptureScreen
-})
+// Actions never change. Read outside the component: React Compiler skips
+// components that touch a store hook without calling it.
+const { close, reset } = useCaptureStore.getState()
 
-function CaptureScreen() {
+export function CaptureScreen() {
 	const t = useT()
-	const { close, reset } = useCaptureStore.getState()
 	useBack(close)
 	useResetOnLeave(reset)
 

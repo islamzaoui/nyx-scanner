@@ -2,7 +2,7 @@ import "@testing-library/jest-dom"
 import { fireEvent, render, waitFor } from "@lynx-js/react/testing-library"
 import { expect, test } from "@rstest/core"
 
-import { App } from "../src/app/App"
+import { App } from "../src/app"
 import { describeFile } from "../src/features/home/utils"
 import {
 	formatDate,

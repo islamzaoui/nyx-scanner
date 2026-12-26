@@ -7,13 +7,7 @@
 		"defaultBranch": "main"
 	},
 	"files": {
-		"includes": [
-			"**",
-			"!**/skills-lock.json",
-			"!**/routeTree.gen.ts",
-			"!.tegami",
-			"!CHANGELOG.md"
-		]
+		"includes": ["**", "!**/skills-lock.json", "!.tegami", "!CHANGELOG.md"]
 	},
 	"formatter": {
 		"enabled": true,

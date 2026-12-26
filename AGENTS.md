@@ -11,9 +11,9 @@ Read docs below in advance to help you understand the library or frameworks this
 
 ## Structure
 
-- `src/routes/*` declare a route and compose its screen from feature components, wiring `useBack` / `useResetOnLeave`; no state or logic.
+- `src/routes/*` each export one screen, composed from feature components, wiring `useBack` / `useResetOnLeave`; no state or logic. `src/app.tsx` maps each `Path` to its screen.
 - `src/features/<name>/` holds a screen's logic: `store.ts` (zustand state and actions), `constants.ts`, `utils.ts`, `components/`.
-- Stores navigate with `navigate()` from `@/lib/navigation`, not `useNavigate`.
+- Navigate with `navigate()` from `@/lib/navigation`, in stores and components alike. It is an in-memory path with no history: each screen decides where back leads.
 - Per-screen stores are reset on unmount with `useResetOnLeave(store.reset)`.
 - `src/lib/` is shared: native bridge, session store, hooks, generic components.
 

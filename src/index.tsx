@@ -1,11 +1,7 @@
 import "@lynx-js/react/debug"
-// Must run before the router, which calls browser globals.
-import "@/app/polyfills"
-// Provides URLSearchParams, which TanStack Router relies on inside Lynx.
-import "url-search-params-polyfill"
 import { root } from "@lynx-js/react"
 
-import { App } from "@/app/App"
+import { App } from "@/app"
 
 root.render(<App />)
 
