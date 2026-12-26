@@ -67,6 +67,14 @@ android {
         buildConfig = true
     }
 
+    // The APK is downloaded straight from GitHub releases, so compress the native libraries (most of
+    // its size). Android then extracts them at install, which takes more storage on the phone.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+        // Ours, from src/main/jniLibs, wins over the full one in org.opencv:opencv (see scripts/opencv.ts).
+        jniLibs.pickFirsts += "lib/arm64-v8a/libopencv_java4.so"
+    }
+
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
@@ -135,6 +143,7 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:$cameraVersion")
     implementation("androidx.camera:camera-view:$cameraVersion")
     implementation("androidx.exifinterface:exifinterface:1.4.1")
+    // Its native library is replaced by a trimmed build: run `bun run opencv` after changing the version.
     implementation("org.opencv:opencv:4.12.0")
     // Already on the runtime classpath; CameraX signatures need it at compile time.
     implementation("com.google.guava:guava:31.1-android")

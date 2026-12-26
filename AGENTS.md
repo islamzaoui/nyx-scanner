@@ -29,6 +29,8 @@ Read docs below in advance to help you understand the library or frameworks this
 
 - `bun typecheck` - Type-check the scripts and app
 
+- `bun run opencv` - Rebuild the trimmed OpenCV library. Run it after calling a new `Core` or `Imgproc` function
+
 - `bun tegami` - Create a changelog file (see below)
 
 ## Debugging

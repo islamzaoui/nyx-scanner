@@ -1,6 +1,7 @@
 // Shared steps for the package.json scripts that build, install and serve the app.
 import { join } from "node:path"
 import { $ } from "bun"
+import { checkOpencv } from "./opencv-symbols.ts"
 
 export const root = join(import.meta.dir, "..")
 $.cwd(root)
@@ -34,6 +35,7 @@ const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1)
 
 /** Builds the APK; debug and release first build the JS bundle they package. */
 export async function build(variant: Variant): Promise<void> {
+	await checkOpencv()
 	if (variant !== "dev")
 		await run($`${join(root, "node_modules/.bin/rspeedy")} build`)
 	const task = `assemble${capitalize(variant)}`
