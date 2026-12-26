@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom"
-import { fireEvent, render, waitFor } from "@lynx-js/react/testing-library"
+import { act, fireEvent, render, waitFor } from "@lynx-js/react/testing-library"
 import { expect, test } from "@rstest/core"
 
 import { App } from "../src/app"
@@ -124,6 +124,9 @@ test("picking Arabic translates the app, lays it out right to left and is saved"
 	expect(useLocale.getState().language).toBe("ar")
 	expect(savedLanguages).toEqual(["ar"])
 
+	// Still the animation it opened with: another one would replay the slide.
+	expect(container.querySelector(".drawer-in-ltr")).not.toBeNull()
+
 	// The sidebar stayed open, now in Arabic; back to the device language.
 	tap("اللغة، العربية")
 	tap("لغة النظام")
@@ -132,5 +135,28 @@ test("picking Arabic translates the app, lays it out right to left and is saved"
 		expect(container.querySelector(".dir-ltr")).not.toBeNull()
 	)
 	expect(savedLanguages).toEqual(["ar", "system"])
+	unmount()
+})
+
+test("a sidebar opened right to left does not slide again on switching to left to right", async () => {
+	useLocale.getState().setLanguage("ar")
+	const { container, unmount } = render(<App />)
+	const find = (selector: string) => {
+		const element = container.querySelector(selector)
+		if (!element) throw new Error(`${selector} not found`)
+		return element
+	}
+	fireEvent.tap(find('[accessibility-label="فتح القائمة"]'))
+	await waitFor(() => find(".drawer-in-rtl"))
+	const screen = find(".screen").className
+
+	act(() => useLocale.getState().setLanguage("en"))
+	await waitFor(() => find(".dir-ltr"))
+	expect(container.querySelector(".drawer-in-rtl")).not.toBeNull()
+	expect(find(".screen").className).toBe(screen)
+
+	// It leaves through the side it is on now.
+	fireEvent.tap(find(".drawer-backdrop"))
+	await waitFor(() => find(".drawer-out-ltr"))
 	unmount()
 })
