@@ -10,7 +10,11 @@ import {
 import { expect, test } from "@rstest/core"
 
 import { App } from "../src/app"
-import { filterFiles, restoreFile } from "../src/features/home/utils"
+import {
+	filterFiles,
+	restoreFile,
+	reuseFiles
+} from "../src/features/home/utils"
 import { Confirm } from "../src/lib/components/confirm"
 import {
 	priorityPages,
@@ -592,6 +596,33 @@ test("restoreFile reinserts a rolled-back delete at its old index", () => {
 	const all = [a, b, c]
 	expect(restoreFile(all, b, 1)).toBe(all)
 	expect(ids(restoreFile([], a, 0))).toEqual(["a"])
+})
+
+test("reuseFiles keeps the held object of each unchanged document", () => {
+	const summary = (id: string, updatedAt = 0, thumbnail = ""): DocSummary => ({
+		id,
+		name: id,
+		updatedAt,
+		pageCount: 1,
+		thumbnail,
+		firstPage: null
+	})
+	const held = [summary("a"), summary("b"), summary("c"), summary("gone")]
+	const listed = [
+		summary("new"),
+		summary("b", 1),
+		summary("a"),
+		summary("c", 0, "/c.jpg")
+	]
+	const files = reuseFiles(held, listed)
+
+	// Native decides which documents there are, and their order.
+	expect(files).toEqual(listed)
+	expect(files[2]).toBe(held[0])
+	// Saved again, or its thumbnail landed: the listed one wins.
+	expect(files[1]).toBe(listed[1])
+	expect(files[3]).toBe(listed[3])
+	expect(reuseFiles(null, listed)).toEqual(listed)
 })
 
 test("deleting the last page deletes the saved document", async () => {

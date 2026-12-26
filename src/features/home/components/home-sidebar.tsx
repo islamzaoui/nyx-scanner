@@ -11,59 +11,67 @@ import { AUTHOR, AUTHOR_URL, ISSUES_URL, REPO_URL } from "../constants"
 import { useHomeStore } from "../store"
 
 export function HomeSidebar() {
-	const t = useT()
 	const open = useHomeStore((state) => state.sidebarOpen)
 	const closeSidebar = useHomeStore((state) => state.closeSidebar)
-	const openLink = useHomeStore((state) => state.openLink)
 
 	return (
 		<Sidebar open={open} onClose={closeSidebar}>
-			<view className="side">
-				<view className="side__head">
-					<Logo size={48} />
-					<view className="side__brand">
-						<Text className="side__name">NyxScanner</Text>
-						<Text className="side__tagline">{t("side.tagline")}</Text>
-					</view>
-				</view>
+			<SidebarContent />
+		</Sidebar>
+	)
+}
 
-				<Text className="side__label">{t("side.appearance")}</Text>
-				<ThemeItem />
-				<LanguageItem />
+/** Its own component, so it renders only while the sidebar is shown. */
+function SidebarContent() {
+	const t = useT()
+	const openLink = useHomeStore((state) => state.openLink)
 
-				<view className="fill" />
-
-				<SideItem
-					icon="feedback"
-					label={t("side.report")}
-					hint={t("side.reportHint")}
-					onClick={() => openLink(ISSUES_URL)}
-				/>
-				<SideItem
-					icon="code"
-					label={t("side.source")}
-					hint={t("side.sourceHint")}
-					onClick={() => openLink(REPO_URL)}
-				/>
-
-				<view className="side__foot">
-					<view className="side__copy-row">
-						<Text className="side__copy">© {new Date().getFullYear()} </Text>
-						<Pressable
-							className="side__author"
-							onClick={() => openLink(AUTHOR_URL)}
-							buttonProps={{
-								"accessibility-element": true,
-								"accessibility-label": t("side.author", { author: AUTHOR })
-							}}
-						>
-							<Text className="side__link">{AUTHOR}</Text>
-						</Pressable>
-						<Text className="side__copy"> · GPL-3.0</Text>
-					</view>
+	return (
+		<view className="side">
+			<view className="side__head">
+				<Logo size={48} />
+				<view className="side__brand">
+					<Text className="side__name">NyxScanner</Text>
+					<Text className="side__tagline">{t("side.tagline")}</Text>
 				</view>
 			</view>
-		</Sidebar>
+
+			<Text className="side__label">{t("side.appearance")}</Text>
+			<ThemeItem />
+			<LanguageItem />
+
+			<view className="fill" />
+
+			<SideItem
+				icon="feedback"
+				label={t("side.report")}
+				hint={t("side.reportHint")}
+				onClick={() => openLink(ISSUES_URL)}
+			/>
+			<SideItem
+				icon="code"
+				label={t("side.source")}
+				hint={t("side.sourceHint")}
+				onClick={() => openLink(REPO_URL)}
+			/>
+
+			<view className="side__foot">
+				<view className="side__copy-row">
+					<Text className="side__copy">© {new Date().getFullYear()} </Text>
+					<Pressable
+						className="side__author"
+						onClick={() => openLink(AUTHOR_URL)}
+						buttonProps={{
+							"accessibility-element": true,
+							"accessibility-label": t("side.author", { author: AUTHOR })
+						}}
+					>
+						<Text className="side__link">{AUTHOR}</Text>
+					</Pressable>
+					<Text className="side__copy"> · GPL-3.0</Text>
+				</view>
+			</view>
+		</view>
 	)
 }
 

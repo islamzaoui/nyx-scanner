@@ -13,6 +13,23 @@ export function filterFiles(
 	return files.filter((file) => file.name.toLowerCase().includes(needle))
 }
 
+/**
+ * The listed documents, as the objects already held for those that did not
+ * change, so their memoized rows skip the render. Every save sets `updatedAt`.
+ */
+export function reuseFiles(
+	held: readonly DocSummary[] | null,
+	listed: DocSummary[]
+): DocSummary[] {
+	const byId = new Map(held?.map((file) => [file.id, file]))
+	return listed.map((file) => {
+		const old = byId.get(file.id)
+		return old?.updatedAt === file.updatedAt && old.thumbnail === file.thumbnail
+			? old
+			: file
+	})
+}
+
 /** Reinserts an optimistically removed document at its old index. */
 export function restoreFile(
 	all: DocSummary[],
