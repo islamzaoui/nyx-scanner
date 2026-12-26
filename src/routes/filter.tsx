@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { FilterBar } from "@/features/filter/components/filter-bar"
 import { FilterPager } from "@/features/filter/components/filter-pager"
 import { FilterPrompts } from "@/features/filter/components/filter-prompts"
@@ -10,12 +9,11 @@ import { Screen } from "@/lib/components/ui/screen"
 import { useBack } from "@/lib/hooks/use-back"
 import { useResetOnLeave } from "@/lib/hooks/use-reset-on-leave"
 
-export const Route = createFileRoute("/filter")({
-	component: FilterScreen
-})
+// Actions never change. Read outside the component: React Compiler skips
+// components that touch a store hook without calling it.
+const { back, reset } = useFilterStore.getState()
 
-function FilterScreen() {
-	const { back, reset } = useFilterStore.getState()
+export function FilterScreen() {
 	useBack(back)
 	useResetOnLeave(reset)
 

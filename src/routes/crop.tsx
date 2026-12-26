@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { closeCrop } from "@/features/crop/actions"
 import { CropActions } from "@/features/crop/components/crop-actions"
 import { CropStage } from "@/features/crop/components/crop-stage"
@@ -8,11 +7,7 @@ import { Text } from "@/lib/components/ui/text"
 import { useBack } from "@/lib/hooks/use-back"
 import { useT } from "@/lib/i18n"
 
-export const Route = createFileRoute("/crop")({
-	component: CropScreen
-})
-
-function CropScreen() {
+export function CropScreen() {
 	const t = useT()
 	useBack(closeCrop)
 

@@ -1,38 +1,36 @@
-import { List, SwipeAction, type SwipeActionRef } from "@lynx-js/lynx-ui"
-import { useRef } from "@lynx-js/react"
+import { List, type SwipeActionRef } from "@lynx-js/lynx-ui"
+import { useCallback, useRef } from "@lynx-js/react"
 
-import { Icon } from "@/lib/components/icon"
 import { Skeleton } from "@/lib/components/ui/skeleton"
 import { useT } from "@/lib/i18n"
-import { useColors } from "@/lib/theme"
-import { useHomeStore, useSelecting, useVisibleFiles } from "../store"
+import { useHomeStore, useVisibleFiles } from "../store"
 import { EmptyState } from "./empty-state"
-import { FileRow } from "./file-row"
+import { FileItem } from "./file-item"
 
 export function FileList() {
-	const t = useT()
-	const colors = useColors()
 	const loaded = useHomeStore((state) => state.files !== null)
-	const query = useHomeStore((state) => state.query.trim())
-	const selected = useHomeStore((state) => state.selected)
-	const toggle = useHomeStore((state) => state.toggle)
-	const openFile = useHomeStore((state) => state.openFile)
-	const askDelete = useHomeStore((state) => state.askDelete)
 	const visible = useVisibleFiles()
-	const selecting = useSelecting()
 	const swipeRows = useRef(new Map<string, SwipeActionRef>())
 	/** Rows swiped since the last selection, which may still be open. */
 	const swiped = useRef(new Set<string>())
 
-	const select = (id: string) => {
+	// Stable, as they are props of every memoized row.
+	const register = useCallback((id: string, row: SwipeActionRef | null) => {
 		"background only"
-		// A row left swiped open would keep its delete button showing.
+		if (row) swipeRows.current.set(id, row)
+		else swipeRows.current.delete(id)
+	}, [])
+	const markSwiped = useCallback((id: string) => {
+		"background only"
+		swiped.current.add(id)
+	}, [])
+	const closeSwiped = useCallback(() => {
+		"background only"
 		for (const row of swiped.current) {
 			swipeRows.current.get(row)?.closeActionArea(false)
 		}
 		swiped.current.clear()
-		toggle(id)
-	}
+	}, [])
 
 	if (!loaded) {
 		return (
@@ -44,21 +42,7 @@ export function FileList() {
 		)
 	}
 
-	if (visible.length === 0) {
-		return query ? (
-			<EmptyState
-				icon="search"
-				title={t("home.noResults", { query })}
-				hint={t("home.noResultsHint")}
-			/>
-		) : (
-			<EmptyState
-				icon="pdf"
-				title={t("home.empty")}
-				hint={t("home.emptyHint")}
-			/>
-		)
-	}
+	if (visible.length === 0) return <NoFiles />
 
 	return (
 		<List
@@ -75,41 +59,30 @@ export function FileList() {
 			</list-item>
 			{visible.map((file) => (
 				<list-item key={file.id} item-key={file.id} className="file-item">
-					<SwipeAction
-						ref={(row: SwipeActionRef | null) => {
-							if (row) swipeRows.current.set(file.id, row)
-							else swipeRows.current.delete(file.id)
-						}}
-						className="swipe"
-						swipeActionId={file.id}
-						enableSwipe={!selecting}
-						onSwipeEnd={() => swiped.current.add(file.id)}
-						displayArea={
-							<view
-								className="row-wrap"
-								bindtap={() =>
-									selecting ? toggle(file.id) : openFile(file.id)
-								}
-								bindlongpress={() => select(file.id)}
-							>
-								<FileRow
-									file={file}
-									selecting={selecting}
-									checked={selected.has(file.id)}
-								/>
-							</view>
-						}
-						actionArea={
-							<view
-								className="swipe__delete center"
-								bindtap={() => askDelete([file])}
-							>
-								<Icon name="trash" color={colors.onDanger} />
-							</view>
-						}
+					<FileItem
+						file={file}
+						register={register}
+						onSwiped={markSwiped}
+						closeSwiped={closeSwiped}
 					/>
 				</list-item>
 			))}
 		</List>
+	)
+}
+
+/** Reads the query itself, so typing re-renders the list only when its rows change. */
+function NoFiles() {
+	const t = useT()
+	const query = useHomeStore((state) => state.query.trim())
+
+	return query ? (
+		<EmptyState
+			icon="search"
+			title={t("home.noResults", { query })}
+			hint={t("home.noResultsHint")}
+		/>
+	) : (
+		<EmptyState icon="pdf" title={t("home.empty")} hint={t("home.emptyHint")} />
 	)
 }

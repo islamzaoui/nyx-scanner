@@ -1,6 +1,8 @@
 import { type ReactNode, useEffect, useState } from "@lynx-js/react"
 import { clsx } from "clsx"
 
+import { useLocale } from "@/lib/i18n"
+
 /** Depth of the screen shown last, which decides the slide direction. */
 let lastDepth = 0
 
@@ -13,9 +15,11 @@ export function Screen({
 	children?: ReactNode
 }) {
 	const [animation] = useState(() => {
-		if (depth > lastDepth) return "screen-forward"
-		if (depth < lastDepth) return "screen-back"
-		return "fade-in"
+		if (depth === lastDepth) return "fade-in"
+		// Fixed at mount: swapping the animation when the language changes
+		// direction would replay it.
+		const rtl = useLocale.getState().dir === "rtl"
+		return depth > lastDepth !== rtl ? "from-right" : "from-left"
 	})
 	useEffect(() => {
 		lastDepth = depth

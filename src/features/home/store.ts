@@ -11,7 +11,7 @@ import {
 } from "@/lib/native"
 import { navigate } from "@/lib/navigation"
 import { useScanSession } from "@/lib/store/scan-session"
-import { filterFiles, restoreFile } from "./utils"
+import { filterFiles, restoreFile, reuseFiles } from "./utils"
 
 interface HomeState {
 	/** Null until the first list arrives. Kept across visits, so returning home does not start blank. */
@@ -47,6 +47,7 @@ interface HomeState {
 	selectAll: () => void
 	share: () => void
 	askDelete: (targets: DocSummary[]) => void
+	askDeleteSelected: () => void
 	cancelDelete: () => void
 	confirmDelete: () => void
 	openFile: (id: string) => void
@@ -111,7 +112,7 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 			requestThumbnails()
 			docs.list().then(
 				(files) => {
-					set({ files })
+					set((state) => ({ files: reuseFiles(state.files, files) }))
 					requestThumbnails()
 				},
 				(error) => {
@@ -184,6 +185,7 @@ export const useHomeStore = create<HomeState>()((set, get) => {
 						: i18n.t("home.deleteMany", { count: targets.length })
 			})
 		},
+		askDeleteSelected: () => get().askDelete(picked()),
 		cancelDelete: () => set({ deleting: null }),
 		// Optimistic: the sheet closes and the rows leave in the same frame as
 		// the tap; the native delete (queue + file IO + reply round-trip) lands
@@ -238,3 +240,11 @@ export const useVisibleFiles = () =>
 
 export const useSelecting = () =>
 	useHomeStore((state) => state.selected.size > 0)
+
+/** Whether every file matching the search is selected. */
+export const useAllSelected = () =>
+	useHomeStore((state) =>
+		filterFiles(state.files ?? [], state.query).every((file) =>
+			state.selected.has(file.id)
+		)
+	)

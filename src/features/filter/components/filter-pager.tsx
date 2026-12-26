@@ -10,7 +10,6 @@ import {
 } from "@lynx-js/react"
 import type { MainThread } from "@lynx-js/types"
 
-import { Tool } from "@/lib/components/tool"
 import { Spinner } from "@/lib/components/ui/spinner"
 import { Text } from "@/lib/components/ui/text"
 import { useHeld } from "@/lib/hooks/use-held"
@@ -21,6 +20,7 @@ import { useCovered, useFilterStore } from "../store"
 import { CompareChip } from "./compare-chip"
 import { CompareLayer } from "./compare-layer"
 import { PageImage } from "./page-image"
+import { PageStepper } from "./page-stepper"
 
 /** A touch shorter and stiller than this is a tap, not a swipe. */
 const TAP_MS = 300
@@ -36,6 +36,9 @@ const SETTLE_MS = 220
  * row, sheets). Touch delivery on the main thread stalls while the JS thread
  * is mid-render, so keeping those renders small and rare is what keeps
  * swiping smooth.
+ *
+ * React Compiler skips this component (main-thread functions write to refs),
+ * so its children are memoized by hand.
  */
 export const FilterPager = memo(function FilterPager() {
 	const t = useT()
@@ -306,27 +309,7 @@ export const FilterPager = memo(function FilterPager() {
 			</view>
 
 			<view className="stage-bar">
-				<view className="stepper">
-					{pages.length > 1 ? (
-						<>
-							<Tool
-								icon="left"
-								name={t("filter.previous")}
-								disabled={index <= 0}
-								onClick={() => go(index - 1)}
-							/>
-							<Text>{`${index + 1} / ${pages.length}`}</Text>
-							<Tool
-								icon="right"
-								name={t("filter.next")}
-								disabled={index >= pages.length - 1}
-								onClick={() => go(index + 1)}
-							/>
-						</>
-					) : (
-						<Text className="dim">{t("common.pages", { count: 1 })}</Text>
-					)}
-				</view>
+				<PageStepper index={index} count={pages.length} go={go} />
 				<CompareChip />
 			</view>
 		</>

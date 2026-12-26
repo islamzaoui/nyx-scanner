@@ -1,5 +1,5 @@
 import { useLocale } from "@/lib/i18n"
-import { useColors } from "@/lib/theme"
+import { palettes, useTheme } from "@/lib/theme"
 
 const PATHS = {
 	add: '<path d="M12 5v14M5 12h14"/>',
@@ -52,9 +52,11 @@ interface IconProps {
 }
 
 export function Icon({ name, size = 24, color }: IconProps) {
-	const fallback = useColors().onSurface
-	const rtl = useLocale((state) => state.dir === "rtl")
-	const stroke = color ?? fallback
+	// Each selector yields a constant when the icon does not depend on the
+	// theme or direction, so changing them skips it.
+	const stroke = useTheme((state) => color ?? palettes[state.theme].onSurface)
+	const directional = DIRECTIONAL.has(name)
+	const flipped = useLocale((state) => directional && state.dir === "rtl")
 	const content = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`
 	return (
 		<svg
@@ -63,9 +65,7 @@ export function Icon({ name, size = 24, color }: IconProps) {
 				width: `${size}px`,
 				height: `${size}px`,
 				// Set both ways, so switching back to left-to-right unflips it.
-				...(DIRECTIONAL.has(name)
-					? { transform: rtl ? "scaleX(-1)" : "none" }
-					: {})
+				...(directional ? { transform: flipped ? "scaleX(-1)" : "none" } : {})
 			}}
 		/>
 	)

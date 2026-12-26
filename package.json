@@ -9,7 +9,8 @@
 		"dev": "bun scripts/dev.ts",
 		"build": "bun scripts/build.ts",
 		"preview": "bun scripts/preview.ts",
-		"typecheck": "bun scripts/routes.ts && tsc -b",
+		"opencv": "bun scripts/opencv.ts",
+		"typecheck": "tsc -b",
 		"lint": "biome check",
 		"lint:fix": "biome check --write",
 		"test": "rstest run",
@@ -18,13 +19,11 @@
 	"dependencies": {
 		"@lynx-js/lynx-ui": "3.144.0",
 		"@lynx-js/react": "0.130.0",
-		"@tanstack/react-router": "1.171.0",
 		"clsx": "2.1.1",
 		"i18next": "27.2.12",
 		"intl-pluralrules": "2.0.1",
 		"make-plural": "8.2.0",
 		"react-compiler-runtime": "1.0.0",
-		"url-search-params-polyfill": "8.2.5",
 		"zustand": "5.1.0"
 	},
 	"devDependencies": {
@@ -36,8 +35,6 @@
 		"@rsbuild/plugin-babel": "2.1.0",
 		"@rsbuild/plugin-type-check": "1.6.1",
 		"@rstest/core": "0.12.6",
-		"@tanstack/router-generator": "1.169.1",
-		"@tanstack/router-plugin": "1.170.1",
 		"@testing-library/dom": "10.4.2",
 		"@testing-library/jest-dom": "8.0.0",
 		"@types/bun": "1.4.5",
@@ -49,9 +46,6 @@
 		"lint-staged": "17.7.0",
 		"tegami": "1.5.0",
 		"typescript": "6.0.3"
-	},
-	"patchedDependencies": {
-		"@tanstack/router-core@1.172.0": "patches/@tanstack%2Frouter-core@1.172.0.patch"
 	},
 	"engines": {
 		"node": "^20.19.0 || >=22.12.0"

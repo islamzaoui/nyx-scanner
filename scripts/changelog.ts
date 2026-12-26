@@ -1,6 +1,7 @@
 import { join, relative } from "node:path"
 import type {
 	ChangelogEntry,
+	Draft,
 	LogGenerator,
 	PublishPlan,
 	TegamiContext,
@@ -36,21 +37,23 @@ const GROUPS = [
 	[3, "Patch Changes"]
 ] as const
 
-function groupOf(depth: number) {
-	return Math.min(Math.max(depth, 1), 3)
-}
-
-/** Trimmed stdout of a command, or nothing if it fails or is not installed. */
-function read(cwd: string, command: string, ...args: string[]) {
+/** Trimmed stdout of a command, or nothing if it fails, prints nothing or is not installed. */
+function read(
+	cwd: string,
+	command: string,
+	...args: string[]
+): string | undefined {
 	const path = Bun.which(command)
-	if (!path) return
+	if (!path) return undefined
 	const { success, stdout } = Bun.spawnSync([path, ...args], {
 		cwd,
 		stderr: "ignore"
 	})
-	if (success) return stdout.toString().trim()
+	const output = success ? stdout.toString().trim() : ""
+	return output === "" ? undefined : output
 }
 
+/** Link to the pull request that added the changelog file, or to its commit if there is none. */
 function resolveLink(
 	ctx: TegamiContext,
 	entry: ChangelogEntry,
@@ -79,8 +82,8 @@ function resolveLink(
 			"api",
 			`repos/${repo}/commits/${hash}/pulls`,
 			"--jq",
-			".[0].number"
-		) || subject.match(/\(#(\d+)\)\s*$/)?.[1]
+			".[0].number // empty"
+		) ?? subject.match(/\(#(\d+)\)\s*$/)?.[1]
 	if (pr) return ` ([#${pr}](https://github.com/${repo}/pull/${pr}))`
 	return ` ([${hash.slice(0, 7)}](https://github.com/${repo}/commit/${hash}))`
 }
@@ -96,9 +99,9 @@ function renderChanges(
 		const link = resolveLink(ctx, entry, repo)
 
 		for (const section of entry.sections) {
-			const group = groupOf(section.depth)
+			const group = Math.min(Math.max(section.depth, 1), 3)
 			const content = section.content
-				? `\n\n${section.content.replace(/^(?=.)/gm, "  ")}`
+				? `\n\n${section.content.replaceAll(/^(?=.)/gm, "  ")}`
 				: ""
 			const items = groups.get(group) ?? []
 			items.push({
@@ -111,14 +114,19 @@ function renderChanges(
 
 	const lines: string[] = []
 	for (const [depth, label] of GROUPS) {
-		const entries = groups.get(depth)
-		if (!entries) continue
+		const items = groups.get(depth)
+		if (!items) continue
 		// List breaking changes first, keeping the original order otherwise
-		const items = [
-			...entries.filter((item) => item.breaking),
-			...entries.filter((item) => !item.breaking)
-		].map((item) => item.text)
-		lines.push(`### ${label}`, "", items.join("\n\n"), "")
+		const sorted = [
+			...items.filter((item) => item.breaking),
+			...items.filter((item) => !item.breaking)
+		]
+		lines.push(
+			`### ${label}`,
+			"",
+			sorted.map((item) => item.text).join("\n\n"),
+			""
+		)
 	}
 	return lines.join("\n").trim()
 }
@@ -131,7 +139,7 @@ export function changelogGenerator(repo: string): LogGenerator {
 	return {
 		generate({ pkg, packageDraft }) {
 			const changes = renderChanges(this, packageDraft.changelogs ?? [], repo)
-			return `## ${formatVersion(pkg)}\n\n${changes}`
+			return `## ${formatVersion(pkg)}\n\n${changes}`.trim()
 		}
 	}
 }
@@ -144,6 +152,7 @@ export function releaseNotes(repo: string) {
 	) {
 		const changelogs = plan.packages.get(pkg.id)?.changelogs ?? []
 		const title = `NyxScanner ${formatVersion(pkg)}`
+		// Tegami's default notes cover a release without changelogs
 		if (changelogs.length === 0) return { title }
 		return { title, notes: renderChanges(this, changelogs, repo) }
 	}
@@ -153,13 +162,16 @@ export function releaseNotes(repo: string) {
 export function releasePrBody(
 	ctx: TegamiContext,
 	pkg: WorkspacePackage,
-	entries: ChangelogEntry[],
+	draft: Draft,
 	repo: string
 ): string {
+	const entries = draft.getPackageDraft(pkg.id)?.changelogs ?? []
 	return [
 		"When you're ready to release, merge this pull request and the APK is built and published. Changes merged into `main` in the meantime are added to it.",
 		"# Releases",
 		`## ${formatVersion(pkg)}`,
 		renderChanges(ctx, entries, repo)
-	].join("\n\n")
+	]
+		.filter(Boolean)
+		.join("\n\n")
 }

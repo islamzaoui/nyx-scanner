@@ -34,12 +34,12 @@ NyxScanner needs Android 7.0 (API 24) or later on an arm64 device.
 
 ## Built with
 
-| Layer    | Stack                                                                                                                                                      |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| UI       | [ReactLynx](https://lynxjs.org) and [lynx-ui](https://lynxjs.org), [TanStack Router](https://tanstack.com/router), [Zustand](https://zustand.docs.pmnd.rs) |
-| Native   | Kotlin, [CameraX](https://developer.android.com/media/camera/camerax), [OpenCV](https://opencv.org)                                                        |
-| Tooling  | [Bun](https://bun.sh), [Rspeedy](https://lynxjs.org/rspeedy/), [Rstest](https://rstest.rs), [Biome](https://biomejs.dev)                                   |
-| Releases | [Tegami](https://tegami.fuma-nama.dev), GitHub Actions                                                                                                     |
+| Layer    | Stack                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| UI       | [ReactLynx](https://lynxjs.org) and [lynx-ui](https://lynxjs.org), [Zustand](https://zustand.docs.pmnd.rs)               |
+| Native   | Kotlin, [CameraX](https://developer.android.com/media/camera/camerax), [OpenCV](https://opencv.org)                      |
+| Tooling  | [Bun](https://bun.sh), [Rspeedy](https://lynxjs.org/rspeedy/), [Rstest](https://rstest.rs), [Biome](https://biomejs.dev) |
+| Releases | [Tegami](https://tegami.fuma-nama.dev), GitHub Actions                                                                   |
 
 ## Development
 

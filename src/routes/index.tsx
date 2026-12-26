@@ -1,5 +1,4 @@
 import { useEffect } from "@lynx-js/react"
-import { createFileRoute } from "@tanstack/react-router"
 import { DeletePrompt } from "@/features/home/components/delete-prompt"
 import { FileList } from "@/features/home/components/file-list"
 import { HomeBar } from "@/features/home/components/home-bar"
@@ -13,12 +12,11 @@ import { Screen } from "@/lib/components/ui/screen"
 import { useBack } from "@/lib/hooks/use-back"
 import { useResetOnLeave } from "@/lib/hooks/use-reset-on-leave"
 
-export const Route = createFileRoute("/")({
-	component: HomeScreen
-})
+// Actions never change. Read outside the component: React Compiler skips
+// components that touch a store hook without calling it.
+const { load, back, reset } = useHomeStore.getState()
 
-function HomeScreen() {
-	const { load, back, reset } = useHomeStore.getState()
+export function HomeScreen() {
 	const selecting = useSelecting()
 	useBack(back)
 	useResetOnLeave(reset)

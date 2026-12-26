@@ -1,12 +1,9 @@
-import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
 import { pluginReactLynx } from "@lynx-js/react-rsbuild-plugin"
 import { defineConfig } from "@lynx-js/rspeedy"
 import { pluginBabel } from "@rsbuild/plugin-babel"
 import { pluginTypeCheck } from "@rsbuild/plugin-type-check"
-import { tanstackRouter } from "@tanstack/router-plugin/rspack"
 
-const require = createRequire(import.meta.url)
 const srcDir = fileURLToPath(new URL("./src", import.meta.url))
 
 export default defineConfig({
@@ -17,25 +14,13 @@ export default defineConfig({
 		strictPort: true
 	},
 	output: {
-		// The APK packages only the bundle, so images must be inlined into it.
-		dataUriLimit: 1024 * 1024
+		// The APK packages `dist/static` next to the bundle, where Fresco reads it.
+		// Production only: in dev, assets come from the dev server.
+		assetPrefix: "asset:///"
 	},
 	source: {
 		alias: {
-			"@": srcDir,
-			// TanStack Router calls `React.startTransition`, which the compat layer provides.
-			react$: require.resolve("@lynx-js/react/compat")
-		}
-	},
-	tools: {
-		rspack: {
-			plugins: [
-				// File-based routing: generates `src/route-tree.generated.ts` from `src/routes`.
-				tanstackRouter({
-					target: "react",
-					generatedRouteTree: "./src/route-tree.generated.ts"
-				})
-			]
+			"@": srcDir
 		}
 	},
 	plugins: [

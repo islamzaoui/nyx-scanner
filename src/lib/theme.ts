@@ -6,7 +6,7 @@ export type ThemeName = "dark" | "light"
 
 // Mirror the tokens in src/styles/app.css, for props that take a colour
 // string (icons) and cannot read CSS variables.
-const palettes = {
+export const palettes = {
 	dark: {
 		onSurface: "#dcdcf7",
 		dim: "#8f91b5",

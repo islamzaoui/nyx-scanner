@@ -1,4 +1,3 @@
-import { createFileRoute } from "@tanstack/react-router"
 import { closeReorder } from "@/features/reorder/actions"
 import { PageSortList } from "@/features/reorder/components/page-sort-list"
 import { Tool } from "@/lib/components/tool"
@@ -7,11 +6,7 @@ import { Text } from "@/lib/components/ui/text"
 import { useBack } from "@/lib/hooks/use-back"
 import { useT } from "@/lib/i18n"
 
-export const Route = createFileRoute("/reorder")({
-	component: ReorderScreen
-})
-
-function ReorderScreen() {
+export function ReorderScreen() {
 	const t = useT()
 	useBack(closeReorder)
 

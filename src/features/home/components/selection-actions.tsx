@@ -3,17 +3,15 @@ import { Button } from "@/lib/components/ui/button"
 import { Text } from "@/lib/components/ui/text"
 import { useT } from "@/lib/i18n"
 import { useColors } from "@/lib/theme"
-import { useHomeStore, useVisibleFiles } from "../store"
+import { useHomeStore } from "../store"
 
 export function SelectionActions() {
 	const t = useT()
 	const colors = useColors()
-	const selected = useHomeStore((state) => state.selected)
 	const sharing = useHomeStore((state) => state.sharing)
 	const shareError = useHomeStore((state) => state.shareError)
 	const share = useHomeStore((state) => state.share)
-	const askDelete = useHomeStore((state) => state.askDelete)
-	const visible = useVisibleFiles()
+	const askDeleteSelected = useHomeStore((state) => state.askDeleteSelected)
 
 	return (
 		<view className="rise">
@@ -30,9 +28,7 @@ export function SelectionActions() {
 					className="btn--grow"
 					label={t("home.deleteSelected")}
 					disabled={sharing}
-					onClick={() =>
-						askDelete(visible.filter((file) => selected.has(file.id)))
-					}
+					onClick={askDeleteSelected}
 				>
 					<view className="btn__icon">
 						<Icon name="trash" size={20} color={colors.onDanger} />

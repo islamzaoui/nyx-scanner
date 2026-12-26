@@ -1,23 +1,13 @@
-import { useEffect } from "@lynx-js/react"
-import { type RegisteredRouter, useRouter } from "@tanstack/react-router"
+import { create } from "zustand"
 
-import type { FileRouteTypes } from "@/route-tree.generated"
-
-export type Path = FileRouteTypes["to"]
-
-let current: RegisteredRouter | undefined
+export type Path =
+	"/" | "/capture" | "/transform" | "/filter" | "/crop" | "/reorder" | "/export"
 
 /**
- * Binds the router being rendered so stores can navigate outside components.
- * Bound from the root route, which also picks up routers created in tests.
+ * The screen being shown. There is no history: each screen decides where its
+ * back button leads (see `useBack`).
  */
-export function useBindRouter() {
-	const router = useRouter()
-	useEffect(() => {
-		current = router
-	}, [router])
-}
+export const usePath = create<Path>()(() => "/")
 
-export function navigate(to: Path): Promise<void> {
-	return current ? current.navigate({ to }) : Promise.resolve()
-}
+/** Shows a screen; callable from stores as well as components. */
+export const navigate = (to: Path) => usePath.setState(to)

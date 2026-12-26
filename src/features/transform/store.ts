@@ -69,10 +69,9 @@ export const useTransformStore = create<TransformState>()((set, get) => {
 			set({ active: false })
 			const session = useScanSession.getState()
 			session.setIndex(session.incoming[0] ?? 0)
-			// Cleared after navigating, so the flattened page stays on screen until then.
-			navigate(session.pages.length > 0 ? "/filter" : "/").then(
-				session.clearIncoming
-			)
+			// Both land in one render, so the flattened page stays on screen until it.
+			navigate(session.pages.length > 0 ? "/filter" : "/")
+			session.clearIncoming()
 		}
 	}
 })

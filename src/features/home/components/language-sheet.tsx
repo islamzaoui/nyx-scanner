@@ -17,11 +17,22 @@ export function LanguageSheet() {
 	const t = useT()
 	const open = useHomeStore((state) => state.languageOpen)
 	const closeLanguage = useHomeStore((state) => state.closeLanguage)
+
+	return (
+		<Sheet open={open} title={t("side.language")} onClose={closeLanguage}>
+			<LanguageOptions />
+		</Sheet>
+	)
+}
+
+/** Its own component, so it renders only while the sheet is shown. */
+function LanguageOptions() {
+	const t = useT()
 	const pickLanguage = useHomeStore((state) => state.pickLanguage)
 	const current = useLocale((state) => state.setting)
 
 	return (
-		<Sheet open={open} title={t("side.language")} onClose={closeLanguage}>
+		<>
 			{SETTINGS.map((setting) => {
 				if (setting === "system") {
 					return (
@@ -50,6 +61,6 @@ export function LanguageSheet() {
 					/>
 				)
 			})}
-		</Sheet>
+		</>
 	)
 }
