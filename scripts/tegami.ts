@@ -28,13 +28,13 @@ const paper = tegami({
 				create({ draft }) {
 					const title = releaseTitle.call(this)
 					const app = findApp(this)
-					const entries = app && draft.getPackageDraft(app.id)?.changelogs
-					if (!entries) return { title }
-					return { title, body: releasePrBody(this, app, entries, repo) }
+					if (!app) return { title }
+					return { title, body: releasePrBody(this, app, draft, repo) }
 				},
 				commit({ type }) {
 					if (type === "version-packages")
 						return { title: releaseTitle.call(this) }
+					return undefined
 				}
 			}
 		}),
