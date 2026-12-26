@@ -14,8 +14,9 @@ export default defineConfig({
 		strictPort: true
 	},
 	output: {
-		// The APK packages only the bundle, so images must be inlined into it.
-		dataUriLimit: 1024 * 1024
+		// The APK packages `dist/static` next to the bundle, where Fresco reads it.
+		// Production only: in dev, assets come from the dev server.
+		assetPrefix: "asset:///"
 	},
 	source: {
 		alias: {

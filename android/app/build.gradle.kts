@@ -18,12 +18,16 @@ val releaseKeystore = System.getenv("NYX_KEYSTORE_FILE")?.takeIf(String::isNotBl
 val lynxVersion = "4.2.0"
 val cameraVersion = "1.4.2"
 
-// The JS bundle is built by `bun run build` and packaged as an APK asset.
-val lynxBundle = rootProject.file("../dist/main.lynx.bundle")
+// The JS bundle and the static files it refers to (as `asset:///static/...`, see lynx.config.ts)
+// are built by `bun run build` and packaged as APK assets.
+val lynxDist = rootProject.file("../dist")
+val lynxBundle = lynxDist.resolve("main.lynx.bundle")
 val bundleAssets = layout.buildDirectory.dir("generated/lynxAssets")
 
 val copyLynxBundle by tasks.registering(Sync::class) {
-    from(lynxBundle)
+    from(lynxDist) {
+        include("main.lynx.bundle", "static/**")
+    }
     into(bundleAssets)
     doFirst {
         check(lynxBundle.exists()) { "Missing $lynxBundle. Run `bun run build` first." }
